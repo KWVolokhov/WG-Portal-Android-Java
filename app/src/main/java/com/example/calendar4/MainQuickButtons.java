@@ -24,7 +24,7 @@ final class MainQuickButtons {
 
     private static final int[] QUICK_BUTTON_VIEW_IDS = {
             R.id.buttonAction1, R.id.buttonAction2, R.id.buttonAction3,
-            R.id.buttonAction4, R.id.buttonAction5
+            R.id.buttonAction4, R.id.buttonAction5, R.id.buttonAction6
     };
 
     private MainQuickButtons() {
@@ -46,6 +46,7 @@ final class MainQuickButtons {
         if (id == R.id.buttonAction3) return 3;
         if (id == R.id.buttonAction4) return 4;
         if (id == R.id.buttonAction5) return 5;
+        if (id == R.id.buttonAction6) return 6;
         return -1;
     }
 
@@ -57,6 +58,7 @@ final class MainQuickButtons {
             case 3: return CalParamRecord.DEFAULT_BUTTON3_ID;
             case 4: return CalParamRecord.DEFAULT_BUTTON4_ID;
             case 5: return CalParamRecord.DEFAULT_BUTTON5_ID;
+            case 6: return CalParamRecord.DEFAULT_BUTTON6_ID;
             default: return index;
         }
     }
@@ -112,6 +114,7 @@ final class MainQuickButtons {
                 case 3: return param.Button3Id != null ? param.Button3Id : defaultId;
                 case 4: return param.Button4Id != null ? param.Button4Id : defaultId;
                 case 5: return param.Button5Id != null ? param.Button5Id : defaultId;
+                case 6: return param.Button6Id != null ? param.Button6Id : defaultId;
                 default: return defaultId;
             }
         } catch (Exception e) {

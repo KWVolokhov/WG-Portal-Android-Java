@@ -197,6 +197,7 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
 			"Button3Id TEXT, " +//Label: id записи LIVETYPE для кнопки 3 (по умолчанию HealthDrink/Кофе 200мл)
 			"Button4Id TEXT, " +//Label: id записи LIVETYPE для кнопки 4 (по умолчанию HealthStress/Авария)
             "Button5Id TEXT, " +//Label: id записи LIVETYPE для кнопки 5 (по умолчанию HealthJoy/Гулянка)
+            "Button6Id TEXT, " +//Label: id записи LIVETYPE для кнопки 6 (по умолчанию HealthJoy/Гулянка)
             "Height INTEGER, " +//Label: Рост, см (умолчание 190)
             "Weight INTEGER, " +//Label: Вес, кг (умолчание 110)
             "Age INTEGER, " +//Label: Возраст, лет (умолчание 50)

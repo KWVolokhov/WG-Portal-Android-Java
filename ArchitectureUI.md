@@ -80,11 +80,15 @@
 ```
 AppCompatActivity
 +-- BaseScreenActivity                      (меню main_menu.xml для всех наследников)
-|   +-- MainActivity                        (LAUNCHER, меню из BaseScreenActivity, Task 133;) 
-|   |                                       (ManageSQLDatabase, RussianCalendarView, RussianHolidaysFetcher, RussianHolidaysLoader, Pedometer, MessageListItem, InfoFieldView, 
-|   |                                       StatusIconFactory, MainQuickButtons, CalParamRecord, ContactRecord, calPlanRecord)
-|   +-- BaseCalPlanEditActivity             (карточка записи, layout activity_input_cal_plan.xml;)
-|   |   |                                   (ManageSQLDatabase, CalPlanHealthNumbers, InfoFieldView, Pedometer, DateFieldView, ContactRecord, calPlanRecord, CalPlanCardMapper)
+|   +-- MainActivity                        (LAUNCHER, меню из BaseScreenActivity, Task 133;
+|   |                                        ManageSQLDatabase, RussianCalendarView,
+|   |                                        RussianHolidaysFetcher, RussianHolidaysLoader, Pedometer,
+|   |                                        MessageListItem, InfoFieldView, StatusIconFactory,
+|   |                                        MainQuickButtons, CalParamRecord, ContactRecord, calPlanRecord)
+|   +-- BaseCalPlanEditActivity             (карточка записи, layout activity_input_cal_plan.xml;
+|   |   |                                    ManageSQLDatabase, CalPlanHealthNumbers, InfoFieldView,
+|   |   |                                    Pedometer, DateFieldView, ContactRecord, calPlanRecord,
+|   |   |                                    CalPlanCardMapper)
 |   |   +-- InputCalPlanActivity            (Form=Project/Request)
 |   |   +-- TaskActivity                    (Form=Task)
 |   |   +-- NoteActivity                    (Form=Note, таблица NOTEPLAN)
@@ -94,21 +98,45 @@ AppCompatActivity
 |   |       +-- HealthEatActivity           (Form=HealthEat)
 |   |       +-- HealthDrinkActivity         (Form=HealthDrink)
 |   |       +-- HealthSportActivity         (Form=HealthSport)
-|   +-- ContactsActivity                    (Список Справочник Контактов, привязанных к Параметры\Ведущий; ManageSQLDatabase, MessageListItem, ContactRecord, CalParamRecord)
-|   +-- EditContactActivity                 (Карточка редактирования контакта; InfoFieldView, ManageSQLDatabase, PhoneFieldView, DateFieldView, ContactRecord)
-|   +-- ProjectsActivity                    (Список Проектов; MessageListItem, StatusIconFactory, InfoFieldView, ManageSQLDatabase, CalParamRecord, calPlanRecord)
-|   +-- HistoryActivity                     (Список активностей за день; InfoFieldView, MessageListItem, ManageSQLDatabase, HistorySQLManage, calPlanRecord)
-|   +-- HealthActivity                      (Список HEALTHPLAN за день, HealthOperations; ManageSQLDatabase, MessageListItem, InfoFieldView, HealthSQLManage, LivetypeSQLManage, calPlanRecord, healthPlanRecord, livetypeRecord)
-|   +-- LivetypeActivity                    (Список шаблонных активностей по HEALTH; ManageSQLDatabase, MessageListItem, LivetypeSQLManage, livetypeRecord)
-|   +-- LivetypeEditActivity                (Карточка редактирования шаблонных активностей по HEALTH; ManageSQLDatabase, LivetypeSQLManage, ContactRecord, livetypeRecord)
-|   +-- ParamsActivity                      (Параметры; ManageSQLDatabase, CalParamRecord, LivetypeSQLManage, livetypeRecord, ContactRecord, SynchroCal)
-|   +-- SmsActivity                         (Список СМС по папкам Все/Входящие/Исходящие/Корзина; ManageSQLDatabase, MessageListItem, SmsSQLManage, CalParamRecord, smsRecord)
-|   +-- SmsChatActivity                     (СМС-чат с Контактом/Ведущим; ManageSQLDatabase, MessageListItem, SmsSQLManage, CalParamRecord, ContactRecord, smsRecord)
-|   +-- SmsViewActivity                     (Просмотр одной СМС, только чтение; ManageSQLDatabase, CalParamRecord, smsRecord)
+|   +-- ContactsActivity                    (Список Справочник Контактов, привязанных к Параметры\Ведущий;
+|   |                                        ManageSQLDatabase, MessageListItem, ContactRecord,
+|   |                                        CalParamRecord)
+|   +-- EditContactActivity                 (Карточка редактирования контакта;
+|   |                                        InfoFieldView, ManageSQLDatabase, PhoneFieldView,
+|   |                                        DateFieldView, ContactRecord)
+|   +-- ProjectsActivity                    (Список Проектов;
+|   |                                        MessageListItem, StatusIconFactory, InfoFieldView,
+|   |                                        ManageSQLDatabase, CalParamRecord, calPlanRecord)
+|   +-- HistoryActivity                     (Список активностей за день;
+|   |                                        InfoFieldView, MessageListItem, ManageSQLDatabase,
+|   |                                        HistorySQLManage, calPlanRecord)
+|   +-- HealthActivity                      (Список HEALTHPLAN за день, HealthOperations;
+|   |                                        ManageSQLDatabase, MessageListItem, InfoFieldView,
+|   |                                        HealthSQLManage, LivetypeSQLManage, calPlanRecord,
+|   |                                        healthPlanRecord, livetypeRecord)
+|   +-- LivetypeActivity                    (Список шаблонных активностей по HEALTH;
+|   |                                        ManageSQLDatabase, MessageListItem, LivetypeSQLManage,
+|   |                                        livetypeRecord)
+|   +-- LivetypeEditActivity                (Карточка редактирования шаблонных активностей по HEALTH;
+|   |                                        ManageSQLDatabase, LivetypeSQLManage, ContactRecord,
+|   |                                        livetypeRecord)
+|   +-- ParamsActivity                      (Параметры;
+|   |                                        ManageSQLDatabase, CalParamRecord, LivetypeSQLManage,
+|   |                                        livetypeRecord, ContactRecord, SynchroCal)
+|   +-- SmsActivity                         (Список СМС по папкам Все/Входящие/Исходящие/Корзина;)
+|   |                                        ManageSQLDatabase, MessageListItem, SmsSQLManage,
+|   |                                        CalParamRecord, smsRecord)
+|   +-- SmsChatActivity                     (СМС-чат с Контактом/Ведущим;
+|   |                                        ManageSQLDatabase, MessageListItem, SmsSQLManage,
+|   |                                        CalParamRecord, ContactRecord, smsRecord)
+|   +-- SmsViewActivity                     (Просмотр одной СМС, только чтение;
+|   |                                        ManageSQLDatabase, CalParamRecord, smsRecord)
 |   +-- CaclActivity                        (калькулятор, layout activity_calc.xml, Task 142)
-+-- AboutActivity                           («О Программе», версия Android/БД, Task 146; AndroidVersions, ManageSQLDatabase)
++-- AboutActivity                           («О Программе», версия Android/БД, Task 146;
+|                                            AndroidVersions, ManageSQLDatabase)
 +-- HelpActivity                            («Help Справочник», заглушка списка, Task 147)
-+-- SpotlightActivity                       (контекстная подсказка экрана, Task 148; HelpConstants)
++-- SpotlightActivity                       (контекстная подсказка экрана, Task 148;
+|                                            HelpConstants)
 CrashActivity (extends android.app.Activity, singleTask)
 ```
 

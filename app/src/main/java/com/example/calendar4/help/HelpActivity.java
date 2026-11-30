@@ -1,5 +1,6 @@
 package com.example.calendar4.help;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -77,6 +78,7 @@ public class HelpActivity extends AppCompatActivity {
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                startActivity(new Intent(HelpActivity.this, HelpActivity.class));
                 finish();
             }
         });

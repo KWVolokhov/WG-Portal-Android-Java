@@ -26,7 +26,7 @@ import com.example.calendar4.records.holidayRecord;
  * Экраны продолжают работать через методы этого класса - вызовы не менялись.
  */
 public class ManageSQLDatabase extends SQLiteOpenHelper {
-    private static final int DATABASE_VERSION = 13;
+    private static final int DATABASE_VERSION = 14;
     public static final String DATABASE_NAME = "WGPlanDatabase.db";
 
     public static String AuthorName = null;
@@ -88,6 +88,7 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         upgradeToV11(db, oldVersion);
         upgradeToV12(db, oldVersion);
         upgradeToV13(db, oldVersion);
+        upgradeToV14(db, oldVersion);
         safetyNetColumns(db);
     }
 
@@ -163,7 +164,6 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
             // Non-fatal
         }
     }
-
     // Version 6: пять быстрых кнопок CALPARAM
     private void upgradeV6(SQLiteDatabase db) {
         addColumnIfMissing(db, "CALPARAM", "Button1Id", "TEXT");
@@ -246,7 +246,10 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
     private void upgradeToV13(SQLiteDatabase db, int oldVersion) {
         addColumnIfMissing(db, "HEALTHPLAN", "Icon", "TEXT");
     }
-
+    // Version 14: иконки Button6Id
+    private void upgradeToV14(SQLiteDatabase db, int oldVersion) {
+        addColumnIfMissing(db, "CALPARAM", "Button6Id", "TEXT");
+    }
     // Safety net (Task 34): гарантируем наличие всех колонок, какие нужны приложению
     // (старые сборки могли иметь завышенную версию БД и пропустить классические миграции).
     private void safetyNetColumns(SQLiteDatabase db) {

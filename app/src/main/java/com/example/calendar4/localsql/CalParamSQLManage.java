@@ -51,6 +51,7 @@ public class CalParamSQLManage {
         record.Button3Id = getIntId(cursor, "Button3Id");
         record.Button4Id = getIntId(cursor, "Button4Id");
         record.Button5Id = getIntId(cursor, "Button5Id");
+        record.Button6Id = getIntId(cursor, "Button6Id");
         record.Height = getInteger(cursor, "Height");
         record.Weight = getInteger(cursor, "Weight");
         record.Age = getInteger(cursor, "Age");
@@ -84,6 +85,7 @@ public class CalParamSQLManage {
         SQLNullHelper.putText(values, "Button3Id", record.Button3Id != null ? String.valueOf(record.Button3Id) : null);
         SQLNullHelper.putText(values, "Button4Id", record.Button4Id != null ? String.valueOf(record.Button4Id) : null);
         SQLNullHelper.putText(values, "Button5Id", record.Button5Id != null ? String.valueOf(record.Button5Id) : null);
+        SQLNullHelper.putText(values, "Button6Id", record.Button6Id != null ? String.valueOf(record.Button6Id) : null);
         // Tasks 54/100: Рост/Вес/Возраст + папка вложений + имя базы
         SQLNullHelper.putInt(values, "Height", record.Height);
         SQLNullHelper.putInt(values, "Weight", record.Weight);

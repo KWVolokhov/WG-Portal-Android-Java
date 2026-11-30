@@ -146,4 +146,15 @@
         android:onClick="onQuickButtonClick"
         app:layout_constraintStart_toEndOf="@id/buttonAction4"
         app:layout_constraintTop_toTopOf="@id/button1" />
+    <ImageButton
+        android:id="@+id/buttonAction6"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="4dp"
+        android:src="@drawable/ic_joy"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Гулянка"
+        android:onClick="onQuickButtonClick"
+        app:layout_constraintStart_toEndOf="@id/buttonAction5"
+        app:layout_constraintTop_toTopOf="@id/button1" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -96,6 +96,12 @@ public class MainActivity extends BaseScreenActivity {
     private final ActivityResultLauncher<Intent> projectsLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             });
+    private final ActivityResultLauncher<Intent> calcLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            });
+    private final ActivityResultLauncher<Intent> smsLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            });
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -164,6 +170,12 @@ public class MainActivity extends BaseScreenActivity {
                     break;
                 case CalParamRecord.START_PAGE_PARAMS:
                     paramsLauncher.launch(startPageIntent(new Intent(this, ParamsActivity.class)));
+                    break;
+                case CalParamRecord.START_PAGE_CALC:
+                    calcLauncher.launch(startPageIntent(new Intent(this, CaclActivity.class)));
+                    break;
+                case CalParamRecord.START_PAGE_SMS:
+                    smsLauncher.launch(startPageIntent(new Intent(this, SmsActivity.class)));
                     break;
             }
             // START_PAGE_CALENDAR (or anything else) -> stay on MainActivity

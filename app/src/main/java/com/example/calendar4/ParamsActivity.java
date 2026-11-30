@@ -28,13 +28,15 @@ import com.example.calendar4.records.ContactRecord;
 public class ParamsActivity extends BaseScreenActivity {
     // "Стартовая страница" picker: display labels -> stored values (CALPARAM.StartPage)
     private static final String[] START_PAGE_LABELS = {
-            "Календарь", "Контакты", "Проекты", "Параметры"
+            "Календарь", "Контакты", "Проекты", "Параметры", "Калькулятор", "СМС"
     };
     private static final String[] START_PAGE_VALUES = {
             CalParamRecord.START_PAGE_CALENDAR,
             CalParamRecord.START_PAGE_CONTACTS,
             CalParamRecord.START_PAGE_PROJECTS,
-            CalParamRecord.START_PAGE_PARAMS
+            CalParamRecord.START_PAGE_PARAMS,
+            CalParamRecord.START_PAGE_CALC,
+            CalParamRecord.START_PAGE_SMS
     };
 
     private Spinner spinnerVedushii;
@@ -44,6 +46,7 @@ public class ParamsActivity extends BaseScreenActivity {
     private Spinner spinnerButton3;
     private Spinner spinnerButton4;
     private Spinner spinnerButton5;
+    private Spinner spinnerButton6;
     private EditText editTextAddress;
     private EditText editTextName;
     private EditText editTextPassword;
@@ -81,6 +84,7 @@ public class ParamsActivity extends BaseScreenActivity {
         spinnerButton3 = findViewById(R.id.spinnerButton3);
         spinnerButton4 = findViewById(R.id.spinnerButton4);
         spinnerButton5 = findViewById(R.id.spinnerButton5);
+        spinnerButton6 = findViewById(R.id.spinnerButton6);
         editTextAddress = findViewById(R.id.editTextAddress);
         editTextName = findViewById(R.id.editTextName);
         editTextPassword = findViewById(R.id.editTextPassword);
@@ -120,7 +124,7 @@ public class ParamsActivity extends BaseScreenActivity {
         setupButtonSpinner(spinnerButton3, currentRecord != null ? currentRecord.Button3Id : null, CalParamRecord.DEFAULT_BUTTON3_ID);
         setupButtonSpinner(spinnerButton4, currentRecord != null ? currentRecord.Button4Id : null, CalParamRecord.DEFAULT_BUTTON4_ID);
         setupButtonSpinner(spinnerButton5, currentRecord != null ? currentRecord.Button5Id : null, CalParamRecord.DEFAULT_BUTTON5_ID);
-
+        setupButtonSpinner(spinnerButton6, currentRecord != null ? currentRecord.Button6Id : null, CalParamRecord.DEFAULT_BUTTON6_ID);
         // OK button click handler
         btnOK.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -174,7 +178,7 @@ public class ParamsActivity extends BaseScreenActivity {
                 currentRecord.Button3Id = selectedButtonId(spinnerButton3);
                 currentRecord.Button4Id = selectedButtonId(spinnerButton4);
                 currentRecord.Button5Id = selectedButtonId(spinnerButton5);
-
+                currentRecord.Button6Id = selectedButtonId(spinnerButton6);
                 // Keep the static author fields (used by all record screens) in sync
                 ManageSQLDatabase.AuthorName = currentRecord.Vedushii;
                 ManageSQLDatabase.AuthorID = currentRecord.VedushiiID;
