@@ -242,14 +242,6 @@ public class EditContactActivity extends BaseScreenActivity {
 
         // Parse dates
         currentRecord.BirthDate = editTextBirthDate.getDate();
-        /*try {
-            String birthDateStr = editTextBirthDate.getText().toString().trim();
-            if (!birthDateStr.isEmpty()) {
-                currentRecord.BirthDate = sdf.parse(birthDateStr);
-            }
-        } catch (Exception e) {
-            currentRecord.BirthDate = null;
-        }*/
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
         try {
             String dateReceivedStr = editTextDateReceived.getText().toString().trim();

@@ -80,8 +80,11 @@
 ```
 AppCompatActivity
 +-- BaseScreenActivity                      (меню main_menu.xml для всех наследников)
-|   +-- MainActivity                        (LAUNCHER, меню из BaseScreenActivity, Task 133; ManageSQLDatabase, RussianCalendarView, RussianHolidaysFetcher, RussianHolidaysLoader, Pedometer, MessageListItem, InfoFieldView, StatusIconFactory, MainQuickButtons, CalParamRecord, ContactRecord, calPlanRecord)
-|   +-- BaseCalPlanEditActivity             (карточка записи, layout activity_input_cal_plan.xml; ManageSQLDatabase, CalPlanHealthNumbers, InfoFieldView, Pedometer, DateFieldView, ContactRecord, calPlanRecord, CalPlanCardMapper)
+|   +-- MainActivity                        (LAUNCHER, меню из BaseScreenActivity, Task 133;) 
+|   |                                       (ManageSQLDatabase, RussianCalendarView, RussianHolidaysFetcher, RussianHolidaysLoader, Pedometer, MessageListItem, InfoFieldView, 
+|   |                                       StatusIconFactory, MainQuickButtons, CalParamRecord, ContactRecord, calPlanRecord)
+|   +-- BaseCalPlanEditActivity             (карточка записи, layout activity_input_cal_plan.xml;)
+|   |   |                                   (ManageSQLDatabase, CalPlanHealthNumbers, InfoFieldView, Pedometer, DateFieldView, ContactRecord, calPlanRecord, CalPlanCardMapper)
 |   |   +-- InputCalPlanActivity            (Form=Project/Request)
 |   |   +-- TaskActivity                    (Form=Task)
 |   |   +-- NoteActivity                    (Form=Note, таблица NOTEPLAN)
