@@ -163,6 +163,12 @@
             android:exported="false"
             />
 
+        <!-- Task 193: раздел Help "Синхронизация" (заглушка) -->
+        <activity
+            android:name=".help.SynchroActivity"
+            android:exported="false"
+            />
+
         <!-- Task 100: shares InfoFieldView attachment files with the standard Android viewers -->
         <provider
             android:name="androidx.core.content.FileProvider"

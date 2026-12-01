@@ -20,7 +20,17 @@ public class HelpConstants {
     public static final String HISTORY_EDIT_ACTIVITY = "Просмотр Истории";
     public static final String HEALTH_ACTIVITY = "Экран Здоровья";
 
-    public static final String DESC_MAIN_ACTIVITY = "Вверхней части Календарь РФ с праздниками.\nПосередине быстрые кнопки активностей и проектов.\nСнизу список текщих Заметок и Уведомлений на выбранную вверху дату, а также активные задачи и проекты, если указанный день в их периоде";
+    public static final String EDIT_CONTACT_ACTIVITY = "Редактирование контакта";
+    public static final String LIVETYPE_EDIT_ACTIVITY = "Редактирование типа жизнедеятельности";
+    public static final String SMS_CHAT_ACTIVITY = "СМС Чат";
+    public static final String SMS_VIEW_ACTIVITY = "СМС Просмотр";
+    public static final String HISTORY_EDIT_ACTIVITY = "Просмотр события истории";
+    public static final String HEALTH_EAT_ACTIVITY = "Питание (Здоровье)";
+    public static final String HEALTH_DRINK_ACTIVITY = "Питьё (Здоровье)";
+    public static final String HEALTH_SPORT_ACTIVITY = "Спорт (Здоровье)";
+    public static final String TASK_ACTIVITY = "Задача";
+    public static final String SYNCHRO_ACTIVITY = "Синхронизация"; 
+    
 	public static final String DESC_CONTACTS_ACTIVITY = "Контакты";
 	public static final String DESC_CALC_ACTIVITY = "Простой прецеззионный Калькулятор, предназначен расчетов формул";
 	public static final String DESC_LIVETYPE_ACTIVITY = "Справочник стандартных \"Типов жизнидеятельности\", может быть расширен";
@@ -32,7 +42,9 @@ public class HelpConstants {
     public static final String DESC_HISTORY_ACTIVITY = "История критических изменений в системе";
     public static final String DESC_HISTORY_EDIT_ACTIVITY = "Просмотр события Истории";
     public static final String DESC_HEALTH_ACTIVITY = "Экран Здоровья это дневной список активностей, которые точно влияють на здоровье - поесть, попить, побегать";
-    
+    public static final String DESC_MAIN_ACTIVITY = "РФ с праздниками.\nПосередине быстрые кнопки активностей и проектов.\nСнизу список текщих Заметок и Уведомлений на выбранную вверху дату, а также активные задачи и проекты, если указанный день в их периоде";
+    public static final String DESC_SYNCHRO_ACTIVITY = "Синхронизация построена по Клиент-серверной схеме с использованием HttpReuest. Настройки сервера и креденций в параметрах";
+
     private HelpConstants() {
         // Utility class, prevent instantiation
     }
@@ -72,6 +84,8 @@ public class HelpConstants {
                 return HelpConstants.HISTORY_EDIT_ACTIVITY;
             case "HealthActivity":
                 return HelpConstants.HEALTH_ACTIVITY;
+            case "SynchroActivity":
+                return HelpConstants.SYNCHRO_ACTIVITY;
             default:
                 return className;
         }
@@ -89,10 +103,11 @@ public class HelpConstants {
 		if(PARAMS_ACTIVITY.equals(currentTitle)) return HISTORY_ACTIVITY;
 		if(HISTORY_ACTIVITY.equals(currentTitle)) return HISTORY_EDIT_ACTIVITY;
 		if(HISTORY_EDIT_ACTIVITY.equals(currentTitle)) return HEALTH_ACTIVITY;
+        if(SYNCHRO_ACTIVITY.equals(currentTitle)) return SYNCHRO_ACTIVITY;
         return MAIN_ACTIVITY;
     }
     public static String getPrevTitle(String currentTitle) {
-        if(MAIN_ACTIVITY.equals(currentTitle)) return HEALTH_ACTIVITY;
+        if(MAIN_ACTIVITY.equals(currentTitle)) return SYNCHRO_ACTIVITY;
         if(CONTACTS_ACTIVITY.equals(currentTitle)) return MAIN_ACTIVITY;
         if(CALC_ACTIVITY.equals(currentTitle)) return CONTACTS_ACTIVITY;
         if(LIVETYPE_ACTIVITY.equals(currentTitle)) return CALC_ACTIVITY;
@@ -103,6 +118,7 @@ public class HelpConstants {
         if(HISTORY_ACTIVITY.equals(currentTitle)) return PARAMS_ACTIVITY;
         if(HISTORY_EDIT_ACTIVITY.equals(currentTitle)) return HISTORY_ACTIVITY;
         if(HEALTH_ACTIVITY.equals(currentTitle)) return HISTORY_EDIT_ACTIVITY;
+        if(SYNCHRO_ACTIVITY.equals(currentTitle)) return HEALTH_ACTIVITY;
         return MAIN_ACTIVITY;
     }
 
@@ -119,7 +135,7 @@ public class HelpConstants {
 		if(HISTORY_ACTIVITY.equals(currentTitle)) return DESC_HISTORY_ACTIVITY;
 		if(HISTORY_EDIT_ACTIVITY.equals(currentTitle)) return DESC_HISTORY_EDIT_ACTIVITY;
         if(HEALTH_ACTIVITY.equals(currentTitle)) return DESC_HEALTH_ACTIVITY;
-		
+        if(SYNCHRO_ACTIVITY.equals(currentTitle)) return DESC_SYNCHRO_ACTIVITY;
         return DESC_MAIN_ACTIVITY;
     }
 }

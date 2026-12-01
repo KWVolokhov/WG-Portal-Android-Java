@@ -274,6 +274,7 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         addColumnIfMissing(db, "HEALTHPLAN", "DrinkValue", "REAL");
         addColumnIfMissing(db, "HEALTHPLAN", "Kallory", "INTEGER");
         addColumnIfMissing(db, "HEALTHPLAN", "Icon", "TEXT");
+        addColumnIfMissing(db, "CONTACTS", "UNID", "TEXT");
         addColumnIfMissing(db, "CONTACTS", "AuthorID", "TEXT");
         addColumnIfMissing(db, "CONTACTS", "AuthorName", "TEXT");
         addColumnIfMissing(db, "CONTACTS", "LastUpdatedByID", "TEXT");

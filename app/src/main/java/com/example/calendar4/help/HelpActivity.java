@@ -5,22 +5,26 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import com.example.calendar4.R;
 
 /**
  * Task 147: экран "Help Справочник" (пункт меню над "Параметры").
- * Заглушка по образцу "Типов жизнедеятельности" (LivetypeActivity), но пока
- * БЕЗ привязки к SQL: основные элементы экрана - заголовок, поле поиска,
- * список и кнопка "назад" крестиком. Содержимое списка - демонстрационное.
+ * Список экранов с руководством. Нажатие на элемент списка открывает
+ * SpotlightActivity с тем же текстом подсказки, что и кнопка Help
+ * в BaseScreenActivity (EXTRA_HELP_TEXT = имя класса Activity).
  */
 public class HelpActivity extends AppCompatActivity {
 
@@ -30,6 +34,8 @@ public class HelpActivity extends AppCompatActivity {
     private ImageButton btnBack;
 
     private final ArrayList<String> allItems = new ArrayList<>();
+    // Russian display name -> class simple name (used by SpotlightActivity via EXTRA_HELP_TEXT)
+    private final Map<String, String> itemToClassName = new HashMap<>();
     private ArrayAdapter<String> adapter;
 
     @Override
@@ -44,19 +50,45 @@ public class HelpActivity extends AppCompatActivity {
 
         headerTitle.setText("Help Справочник");
 
-        // Заглушка: демонстрационные элементы справочника (без SQL).
-        allItems.add("Календарный план");
-        allItems.add("Контакты");
-        allItems.add("Калькулятор");
-        allItems.add("Типы жизнедеятельности");
-        allItems.add("Здоровье");
-        allItems.add("Проекты и задачи");
-        allItems.add("СМС");
-        allItems.add("Параметры");
-        allItems.add("Синхронизация");
+        // Заполняем список + сопоставление Russian-названия с именем класса Activity.
+        addItem("Календарный план", "MainActivity");
+        addItem("Контакты", "ContactsActivity");
+        addItem("Редактирование контакта", "EditContactActivity");
+        addItem("Калькулятор", "CaclActivity");
+        addItem("Типы жизнедеятельности", "LivetypeActivity");
+        addItem("Редактирование типа жизнедеятельности", "LivetypeEditActivity");
+        addItem("Здоровье", "HealthActivity");
+        addItem("Питание (Здоровье)", "HealthEatActivity");
+        addItem("Питьё (Здоровье)", "HealthDrinkActivity");
+        addItem("Спорт (Здоровье)", "HealthSportActivity");
+        addItem("Задача", "TaskActivity");
+        addItem("Проекты и задачи", "ProjectsActivity");
+        addItem("СМС", "SmsActivity");
+        addItem("СМС Чат", "SmsChatActivity");
+        addItem("СМС Просмотр", "SmsViewActivity");
+        addItem("Параметры", "ParamsActivity");
+        addItem("История", "HistoryActivity");
+        addItem("Просмотр события истории", "HistoryEditActivity");
+        addItem("Синхронизация", "SynchroActivity"); // раздел Help про синхронизацию
 
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, allItems);
         listViewHealth.setAdapter(adapter);
+
+        // Нажатие на элемент списка -> открыть SpotlightActivity с руководством для этого экрана.
+        listViewHealth.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                String item = (String) parent.getItemAtPosition(position);
+                String className = itemToClassName.get(item);
+                if (className == null || className.isEmpty()) {
+                    Toast.makeText(HelpActivity.this, "Руководство для этого раздела пока не доступно", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Intent intent = new Intent(HelpActivity.this, SpotlightActivity.class);
+                intent.putExtra(SpotlightActivity.EXTRA_HELP_TEXT, className);
+                startActivity(intent);
+            }
+        });
 
         // Фильтр списка: от 3 символов сужаем выборку (как на других экранах).
         editTextFilter.addTextChangedListener(new TextWatcher() {
@@ -78,13 +110,17 @@ public class HelpActivity extends AppCompatActivity {
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(HelpActivity.this, HelpActivity.class));
                 finish();
             }
         });
     }
 
-    /** Простая фильтрация заглушки по подстроке (без SQL). */
+    private void addItem(String displayName, String className) {
+        allItems.add(displayName);
+        itemToClassName.put(displayName, className);
+    }
+
+    /** Простая фильтрация по подстроке (без SQL). */
     private void applyFilter(String filter) {
         adapter.clear();
         if (filter.length() >= 3) {
