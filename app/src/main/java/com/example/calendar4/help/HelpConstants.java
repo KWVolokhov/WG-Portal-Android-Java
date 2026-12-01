@@ -24,7 +24,6 @@ public class HelpConstants {
     public static final String LIVETYPE_EDIT_ACTIVITY = "Редактирование типа жизнедеятельности";
     public static final String SMS_CHAT_ACTIVITY = "СМС Чат";
     public static final String SMS_VIEW_ACTIVITY = "СМС Просмотр";
-    public static final String HISTORY_EDIT_ACTIVITY = "Просмотр события истории";
     public static final String HEALTH_EAT_ACTIVITY = "Питание (Здоровье)";
     public static final String HEALTH_DRINK_ACTIVITY = "Питьё (Здоровье)";
     public static final String HEALTH_SPORT_ACTIVITY = "Спорт (Здоровье)";
