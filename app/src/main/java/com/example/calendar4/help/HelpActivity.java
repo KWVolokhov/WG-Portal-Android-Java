@@ -110,7 +110,8 @@ public class HelpActivity extends AppCompatActivity {
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finish();
+                getOnBackPressedDispatcher().onBackPressed();
+                //finish();
             }
         });
     }
