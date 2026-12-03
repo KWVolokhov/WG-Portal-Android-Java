@@ -13,34 +13,36 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import com.example.calendar4.records.holidayRecord;
+
 public class RussianHolidaysFetcher {
     private static final String TAG = "RussianHolidaysFetcher";
-	private static final String HOLIDAYS_API_URL1 = "https://calendar.kuzyak.in/api/holidays?country=RU&year=";
+	private static final String API_ISDAYOFF_YEAR = "https://isdayoff.ru/api/getdata?year=%d&cc=ru&pre=1";
 	//https://calendar.kuzyak.in/api/calendar/2026/holidays		//но это только праздники, не подходит для производственного календаря совсем
-	private static final String HOLIDAYS_API_URL2 = "https://htmlweb.ru/service/holidays.php?country=RU&year=";
+	private static final String API_HTMLWEB_LIST = "https://htmlweb.ru/json/calendar/list?country=RU&type=1&d_from=%s&d_to=%s&perpage=200";
 	/*
 	Чтобы добиться результата его надо переделать
 	Если вы хотите остаться на htmlweb.ru, замените URL веб-страницы на их реальный JSON-метод /json/calendar/month (вызывать по очереди для каждого месяца с 1 по 12) 
 	или /json/calendar/daytype — только они учитывают переносы и сокращённые дни (0 — рабочий, 1 — выходной, 2 — сокращённый, 4 — перенос):
 	*/
-    private static final String HOLIDAYS_API_URL3 = "https://date.nager.at/api/v3/PublicHolidays/"; //но это только праздники, не подходит для производственного календаря совсем
-    private static final String HOLIDAYS_API_URL4 = "https://date.nager.at/api/v2/PublicHolidays/"; //но это только праздники, не подходит для производственного календаря совсем
+    // https://date.nager.at/api/v3/PublicHolidays/ — старый шлюз (только праздники, не подходит)
+    // https://date.nager.at/api/v2/PublicHolidays/ — старый шлюз (только праздники, не подходит)
 	
-	//GET https://isdayoff.ru/api/getdata?year=2026&cc=ru&pre=1	//Мог бы помочь, возвращает не Json а строку с 1 января по 31 декабря символ на день 
-	//(0 — рабочий день;1 — нерабочий день (выходной, праздник или перенос);2 — сокращённый рабочий день.)
-	//&pre=1 если убрать из запроса сокращенные дни будет помечать однаково с рабочими - 0
-	// может за месяц https://isdayoff.ru/api/getdata?year=2026&month=12&cc=ru&pre=1
+	// Новые шлюзы Task 194:
+	// 1) isdayoff.ru — строка за год: 0=рабочий, 1=нерабочий, 2=сокращённый
+	// 2) htmlweb.ru/json/calendar/list — JSON список дней за период
     private static final int CONNECT_TIMEOUT_MS = 30000; // 30 seconds — BV5300Plus может быть медленным
     private static final int READ_TIMEOUT_MS = 30000;    // 30 seconds
     private static final int MAX_RETRIES = 2;            // повтор при таймауте/сетевой ошибке
     private final ExecutorService executor;
 
     public interface HolidaysFetchListener {
-        void onHolidaysFetched(HashSet<String> holidays);
+        void onHolidaysFetched(Map<String, String> holidaysByType);
 
         void onError(String error);
     }
@@ -50,28 +52,15 @@ public class RussianHolidaysFetcher {
     }
 
     public void fetchHolidaysForYear(int year, @NonNull HolidaysFetchListener listener) {
-
         executor.execute(() -> {
-            HashSet<String> holidays = new HashSet<>();
-            HttpURLConnection urlConnection = null;
-            BufferedReader reader = null;
-            int attempt = 0;
-
-            // Список шлюзов по приоритетам для фолбэка при таймауте/ошибке:
-            // 1 — calendar.kuzyak.in (производственный календарь РФ),
-            // 2 — htmlweb.ru (.ru домен),
-            // 3 — date.nager.at v3 (основной), 4 — date.nager.at v2 (резерв)
-            String[] apiUrls = {
-                    HOLIDAYS_API_URL1 + year,
-                    HOLIDAYS_API_URL2 + year,
-                    HOLIDAYS_API_URL3 + year + "/RU",
-                    HOLIDAYS_API_URL4 + year + "/RU"
-            };
+            Map<String, String> result = new LinkedHashMap<>();
+            String[] apiUrls = buildApiUrls(year);
             int urlIndex = 0;
 
             while (urlIndex < apiUrls.length) {
+                HttpURLConnection urlConnection = null;
+                BufferedReader reader = null;
                 try {
-
                     URL url = new URL(apiUrls[urlIndex]);
                     urlConnection = (HttpURLConnection) url.openConnection();
                     urlConnection.setRequestMethod("GET");
@@ -81,14 +70,7 @@ public class RussianHolidaysFetcher {
 
                     int responseCode = urlConnection.getResponseCode();
                     if (responseCode != HttpURLConnection.HTTP_OK) {
-                        urlConnection.disconnect();
-                        urlConnection = null;
-                        try {
-                            reader.close();
-                        } catch (Exception ex) {
-                            Log.e(TAG, "Error closing reader", ex);
-                        }
-                        reader = null;
+                        if (urlConnection != null) urlConnection.disconnect();
                         urlIndex++;
                         continue;
                     }
@@ -99,59 +81,136 @@ public class RussianHolidaysFetcher {
                     while ((line = reader.readLine()) != null) {
                         buffer.append(line);
                     }
+                    String response = buffer.toString().trim();
 
-                    String jsonString = buffer.toString();
-                    parseHolidaysJson(jsonString, holidays);
+                    Map<String, String> parsed;
+                    if (urlIndex == 0) {
+                        parsed = parseIsdayoffString(response, year);
+                    } else {
+                        parsed = parseHtmlwebJson(response);
+                    }
 
-                    listener.onHolidaysFetched(holidays);
-                    return;
-
-                } catch (java.net.SocketTimeoutException e) {
-                    Log.e(TAG, "Timeout on URL " + apiUrls[urlIndex] + " attempt " + (attempt + 1), e);
-                    if (urlConnection != null) {
-                        urlConnection.disconnect();
-                        urlConnection = null;
-                    }
-                    if (reader != null) {
-                        try {
-                            reader.close();
-                        } catch (Exception ex) {
-                            Log.e(TAG, "Error closing reader", ex);
-                        }
-                        reader = null;
-                    }
-                    attempt++;
-                    if (attempt > MAX_RETRIES) {
-                        urlIndex++;
-                        attempt = 0;
-                    }
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "Error fetching holidays from URL " + apiUrls[urlIndex], e);
-                    if (urlConnection != null) {
-                        urlConnection.disconnect();
-                        urlConnection = null;
-                    }
-                    if (reader != null) {
-                        try {
-                            reader.close();
-                        } catch (Exception ex) {
-                            Log.e(TAG, "Error closing reader", ex);
-                        }
-                        reader = null;
+                    if (parsed != null && !parsed.isEmpty()) {
+                        result.putAll(parsed);
+                        listener.onHolidaysFetched(result);
+                        return;
                     }
                     urlIndex++;
-                    attempt = 0;
+
+                } catch (java.net.SocketTimeoutException e) {
+                    Log.e(TAG, "Timeout on URL " + apiUrls[urlIndex], e);
+                    if (urlConnection != null) urlConnection.disconnect();
+                    urlIndex++;
+                } catch (Exception e) {
+                    Log.e(TAG, "Error fetching from " + apiUrls[urlIndex], e);
+                    if (urlConnection != null) urlConnection.disconnect();
+                    urlIndex++;
+                } finally {
+                    if (reader != null) {
+                        try { reader.close(); } catch (Exception ignored) { }
+                    }
                 }
             }
 
-            // Все шлюзы исчерпаны
-            listener.onError("Таймаут соединения с серверами праздников (попробованы все шлюзы, нет доступа к интернету)");
+            if (result.isEmpty()) {
+                listener.onError("Не удалось загрузить производственный календарь (попробованы все шлюзы)");
+            } else {
+                listener.onHolidaysFetched(result);
+            }
         });
+    }
+
+    private String[] buildApiUrls(int year) {
+        String dateFrom = String.format("%04d-01-01", year);
+        String dateTo = String.format("%04d-12-31", year);
+        return new String[]{
+                String.format(API_ISDAYOFF_YEAR, year),
+                String.format(API_HTMLWEB_LIST, dateFrom, dateTo)
+        };
+    }
+
+    private Map<String, String> parseIsdayoffString(String data, int year) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (data == null || data.isEmpty()) return result;
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(year, Calendar.JANUARY, 1);
+        int daysInYear = cal.getActualMaximum(Calendar.DAY_OF_YEAR);
+
+        for (int i = 0; i < Math.min(data.length(), daysInYear); i++) {
+            char ch = data.charAt(i);
+            cal.set(Calendar.DAY_OF_YEAR, i + 1);
+            int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+            boolean isSat = (dayOfWeek == Calendar.SATURDAY);
+            boolean isSun = (dayOfWeek == Calendar.SUNDAY);
+            boolean isWeekday = !isSat && !isSun;
+
+            String dateStr = String.format("%04d-%02d-%02d",
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH) + 1,
+                    cal.get(Calendar.DAY_OF_MONTH));
+
+            switch (ch) {
+                case '1':
+                    if (isWeekday) {
+                        result.put(dateStr, holidayRecord.TYPE_HOLIDAY);
+                    }
+                    break;
+                case '2':
+                    result.put(dateStr, holidayRecord.TYPE_SHORTDAY);
+                    break;
+                case '0':
+                    if (isSat) {
+                        result.put(dateStr, holidayRecord.TYPE_WORKDAY);
+                    }
+                    break;
+            }
+        }
+        return result;
+    }
+
+    private Map<String, String> parseHtmlwebJson(String json) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (json == null || json.isEmpty()) return result;
+        try {
+            JSONArray arr = new JSONArray(json);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.getJSONObject(i);
+                String date = obj.optString("date", "");
+                if (date.isEmpty()) continue;
+                int dayType = obj.optInt("daytype", -1);
+                String type;
+                switch (dayType) {
+                    case 1:
+                        type = holidayRecord.TYPE_HOLIDAY;
+                        break;
+                    case 2:
+                        type = holidayRecord.TYPE_SHORTDAY;
+                        break;
+                    case 4:
+                        type = holidayRecord.TYPE_WORKDAY;
+                        break;
+                    default:
+                        continue;
+                }
+                if (holidayRecord.TYPE_HOLIDAY.equals(type)) {
+                    try {
+                        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
+                        java.util.Date d = sdf.parse(date);
+                        java.util.Calendar c = java.util.Calendar.getInstance();
+                        c.setTime(d);
+                        int dow = c.get(java.util.Calendar.DAY_OF_WEEK);
+                        if (dow == java.util.Calendar.SATURDAY || dow == java.util.Calendar.SUNDAY) {
+                            continue;
+                        }
+                    } catch (Exception ignored) { }
+                }
+                result.put(date, type);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error parsing htmlweb JSON", e);
+        }
+        return result;
     }
 
     // Task 144: годы для загрузки — текущий; с 1 сентября добавляется следующий год
@@ -165,18 +224,18 @@ public class RussianHolidaysFetcher {
 
     // Task 144: загрузка за все нужные годы, слушатель получает объединённый набор один раз
     public void fetchHolidaysForYears(@NonNull final HolidaysFetchListener listener) {
-        fetchYears(yearsToFetch(), 0, new HashSet<>(), listener, 0);
+        fetchYears(yearsToFetch(), 0, new LinkedHashMap<>(), listener, 0);
     }
 
     // Последовательная загрузка по списку лет на однопоточном executor.
     // При ошибке одного года продолжает следующий, сообщает об ошибке только если все годы провалились.
-    private void fetchYears(final ArrayList<Integer> years, final int index, final HashSet<String> collected, final HolidaysFetchListener listener, int failedCount) {
+    private void fetchYears(final ArrayList<Integer> years, final int index, final Map<String, String> collected, final HolidaysFetchListener listener, int failedCount) {
         if (index >= years.size()) {
             if (listener != null) {
                 if (failedCount == years.size()) {
-                    listener.onError("Не удалось загрузить праздники ни за один год");
+                    listener.onError("Не удалось загрузить производственный календарь ни за один год");
                 } else if (collected.isEmpty() && failedCount > 0) {
-                    listener.onError("Частичная ошибка загрузки праздников");
+                    listener.onError("Частичная ошибка загрузки производственного календаря");
                 } else {
                     listener.onHolidaysFetched(collected);
                 }
@@ -185,8 +244,8 @@ public class RussianHolidaysFetcher {
         }
         fetchHolidaysForYear(years.get(index), new HolidaysFetchListener() {
             @Override
-            public void onHolidaysFetched(HashSet<String> holidays) {
-                collected.addAll(holidays);
+            public void onHolidaysFetched(Map<String, String> holidays) {
+                collected.putAll(holidays);
                 fetchYears(years, index + 1, collected, listener, failedCount);
             }
 
@@ -203,53 +262,4 @@ public class RussianHolidaysFetcher {
         }
     }
 
-    // Разбор JSON праздников из разных форматов шлюзов (в порядке приоритетов шлюзов)
-    private void parseHolidaysJson(String jsonString, HashSet<String> holidays) throws Exception {
-        // Пытаемся как объект с полем holiday (htmlweb.ru — приоритет 1)
-        try {
-            JSONObject root = new JSONObject(jsonString);
-            Object holidayObj = root.opt("holiday");
-            if (holidayObj instanceof JSONArray) {
-                JSONArray arr = (JSONArray) holidayObj;
-                for (int i = 0; i < arr.length(); i++) {
-                    JSONObject h = arr.getJSONObject(i);
-                    String date = h.optString("date", "");
-                    if (!date.isEmpty()) holidays.add(date);
-                }
-                return;
-            }
-        } catch (Exception ignored) {
-        }
-
-        // Пытаемся как объект с полем holidays (calendar.kuzyak.in — приоритет 2)
-        try {
-            JSONObject root = new JSONObject(jsonString);
-            Object holidaysObj = root.opt("holidays");
-            if (holidaysObj instanceof JSONArray) {
-                JSONArray arr = (JSONArray) holidaysObj;
-                for (int i = 0; i < arr.length(); i++) {
-                    JSONObject h = arr.getJSONObject(i);
-                    String date = h.optString("date", "");
-                    if (!date.isEmpty()) holidays.add(date);
-                }
-                return;
-            }
-        } catch (Exception ignored) {
-        }
-
-        // Пытаемся как массив объектов (date.nager.at v3/v2 — приоритеты 3, 4)
-        try {
-            JSONArray holidaysArray = new JSONArray(jsonString);
-            for (int i = 0; i < holidaysArray.length(); i++) {
-                JSONObject holidayObj = holidaysArray.getJSONObject(i);
-                String date = holidayObj.optString("date", "");
-                if (!date.isEmpty()) holidays.add(date);
-            }
-            return;
-        } catch (Exception ignored) {
-            // не массив — формат не определён
-        }
-
-        throw new Exception("Неизвестный формат JSON праздников");
-    }
 }

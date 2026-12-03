@@ -7,7 +7,7 @@
 ## 0. Сводные факты (коротко для ИИ)
 
 - Единственная локальная БД: SQLite, файл `WGPlanDatabase.db`.
-- Класс доступа: `ManageSQLDatabase extends SQLiteOpenHelper`, singleton (`getInstance(Context)`), `DATABASE_VERSION = 13` (v11 — Task 143: колонка `CALPARAM.SyncTime`; v12 — Task 149: `HEALTHPLAN`/`LIVETYPE`.FoodWeight и .DrinkValue тип `REAL`; v13 — Task 173: колонка `HEALTHPLAN.Icon`, поле `Icon` в `healthPlanRecord` и `calPlanRecord`, иконка загружается из шаблона `livetypeRecord` при создании записи здоровья). Task 146: статический геттер `getDatabaseVersion()` отдаёт текущую версию схемы для экрана «О Программе» (`AboutActivity`).
+- Класс доступа: `ManageSQLDatabase extends SQLiteOpenHelper`, singleton (`getInstance(Context)`), `DATABASE_VERSION = 15` (v11 — Task 143: колонка `CALPARAM.SyncTime`; v12 — Task 149: `HEALTHPLAN`/`LIVETYPE`.FoodWeight и .DrinkValue тип `REAL`; v13 — Task 173: колонка `HEALTHPLAN.Icon`; v14 — Task 194: CALPARAM.Button6Id; v15 — Task 194: HOLIDAYS.DayType + CONTACTS.UNID safety-net). Task 146: статический геттер `getDatabaseVersion()` отдаёт текущую версию схемы для экрана «О Программе» (`AboutActivity`).
 - Task 139: `ManageSQLDatabase` — фасад (схема/миграции + делегаты); CRUD каждой таблицы — в своём `*SQLManage` (`CalPlanSQLManage`, `CalParamSQLManage`, `ContactsSQLManage`, `HolidaysSQLManage`, а также прежние `HistorySQLManage`, `NoteRememSQLManage`, `HealthSQLManage`, `LivetypeSQLManage`, `SmsSQLManage`); экраны вызывают методы `ManageSQLDatabase` без изменений.
 - Все DDL-строки собраны в `ConstantsSQLDb` (`CREATE_TABLE_*`, `INSERT_*`, `UPDATE_*`).
 - Паттерн доступа: на таблицу — свой менеджер (`*SQLManage`) и свой record-класс (POJO, Serializable).
@@ -26,7 +26,7 @@
 | `LIVETYPE` | Справочник «Типы жизнедеятельности» (категория, иконка, шагомер) | справочник | `LivetypeSQLManage` | `livetypeRecord` | LivetypeActivity, LivetypeEditActivity, кнопки MainActivity |
 | `CLASSIFICATOR` | Справочники (IDS, CATEGORY, SONAME); категории: SYSTEMSPLAN и др. | справочник | `ManageSQLDatabase` | — (строки INSERT_CLASSIFICATOR) | Выпадающие списки карточек |
 | `CALPARAM` | Параметры приложения (1 запись) | 1 | `ManageSQLDatabase` (`getCalParam`) | `CalParamRecord` | ParamsActivity |
-| `HOLIDAYS` | Праздники (CountryCode, HolidayDate, HolidayName; UNIQUE(CountryCode,HolidayDate)) | справочник | `ManageSQLDatabase` | `holidayRecord` | RussianCalendarView |
+| `HOLIDAYS` | Праздники/отклонения производственного календаря (CountryCode, HolidayDate, HolidayName, DayType; UNIQUE(CountryCode,HolidayDate)). DayType: HOLIDAY=нерабочий, WORKDAY=перенос(рабочий), SHORTDAY=сокращённый. Стандартные сб/вс не хранятся. | справочник | `ManageSQLDatabase` | `holidayRecord` | RussianCalendarView |
 | `CONTACTS` | Контакты | много | `ManageSQLDatabase` | `ContactRecord` | ContactsActivity, EditContactActivity |
 | `SMSCALPLAN` | СМС (Type=Incoming/Outgoing/Draft) | много | `SmsSQLManage` | `smsRecord` | SmsActivity, SmsChatActivity, SmsViewActivity |
 
@@ -64,7 +64,7 @@
 | `livetypeRecord` | LIVETYPE | Name, Category, Icon, Form, StepCounter |
 | `CalParamRecord` | CALPARAM | параметры приложения |
 | `ContactRecord` | CONTACTS | Surname, FirstName, Patronymic, Phone, Phone2, Email, BirthDate, HomeAddress, EntryID, **UNID** ("Etot phone_" + до 32 HEX, не отправляется на сервер) |
-| `holidayRecord` | HOLIDAYS | CountryCode, HolidayDate, HolidayName |
+| `holidayRecord` | HOLIDAYS | CountryCode, HolidayDate, HolidayName, HolidayType (HOLIDAY/WORKDAY/SHORTDAY) |
 | `smsRecord` | SMSCALPLAN | Type, FromID/FromName, ToID/ToName, Subject, Body, Status, DateReceived; `DisplayType` — вычисляемое дисплейное поле типа (Incoming/Outgoing по позиции Ведущего), в SQL не хранится |
 
 ## 5. Сервисы и вспомогательные классы
@@ -72,8 +72,8 @@
 | Класс | Роль |
 |---|---|
 | `Pedometer` | Реальный шагомер, разрешение ACTIVITY_RECOGNITION (Android 10+); запись Steps в HEALTHPLAN |
-| `RussianHolidaysFetcher` | Загрузка нерабочих дней производственного календаря по HTTP (`HttpURLConnection`) в таблицу HOLIDAYS; Task 144: с 1 сентября — текущий и следующий год (`fetchHolidaysForYears`, список лет `yearsToFetch()`). Шлюзы по приоритету: `calendar.kuzyak.in` (1, производственный календарь РФ) → `htmlweb.ru` (2) → `date.nager.at` v3 (3) → `date.nager.at` v2 (4). Таймауты 30 с connect / 30 с read с до 2 повторов при таймауте. |
-| `RussianHolidaysLoader` | Управляет производственным календарем: статический кэш нерабочих дней `holidaysCache`, загрузка для любого года (`ensureYearLoaded`, `getHolidaysForYear`), гарантированная загрузка текущего года с одной повторной попыткой за запуск (`ensureCurrentYearLoaded`, Task 167), сохранение в БД через `HolidaysSQLManage` |
+| `RussianHolidaysFetcher` | Загрузка производственного календаря по HTTP (`HttpURLConnection`) в таблицу HOLIDAYS; Task 144: с 1 сентября — текущий и следующий год (`fetchHolidaysForYears`, список лет `yearsToFetch()`). Task 194: шлюзы: 1) `isdayoff.ru/api/getdata?year=YYYY&cc=ru&pre=1` — строка за год (символ на день: 0=рабочий, 1=нерабочий, 2=сокращённый); 2) `htmlweb.ru/json/calendar/list?country=RU&type=1&d_from=...&d_to=...&perpage=200` — JSON список дней за период. Возвращает `Map<yyyy-MM-dd, тип>` где тип = HOLIDAY/WORKDAY/SHORTDAY. Таймауты 30 с connect / 30 с read. |
+| `RussianHolidaysLoader` | Управляет производственным календарем: статический кэш `holidaysCache` (`Map<yyyy-MM-dd, тип>`), загрузка для любого года (`ensureYearLoaded`, `getHolidaysForYear`), гарантированная загрузка текущего года с одной повторной попыткой за запуск (`ensureCurrentYearLoaded`, Task 167), сохранение в БД через `HolidaysSQLManage` |
 | `SynchroCal` | Task 143: обмен с сервером (POST JSON, Basic-авторизация): отправка CalParamRecord, получение подтверждения и номера сессии, корректировка CALPARAM.SyncTime; детали — в `ArchitectureServerSynkhro.md` |
 | `WGPortalApp` | Application (`android:name` в манифесте); ставит `HardcoreCrashHandler` в `onCreate` до любых экранов (Task 134) |
 | `AttachmentStore` | Хранение файлов вложений `InfoFieldView` (папка CALPARAM.AttachFolder) |

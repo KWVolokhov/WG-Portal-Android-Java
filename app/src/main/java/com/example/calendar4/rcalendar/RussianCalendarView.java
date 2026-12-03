@@ -22,10 +22,12 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import com.example.calendar4.R;
+import com.example.calendar4.records.holidayRecord;
 
 public class RussianCalendarView extends ConstraintLayout {
     private GridView calendarGridView;
@@ -38,7 +40,7 @@ public class RussianCalendarView extends ConstraintLayout {
     private ImageView westernZodiacIcon;
     private GridView weekHeadersGrid;
     private boolean detailsEnabled = true;
-    private HashSet<String> holidays;
+    private Map<String, String> holidaysByType;
     private HashSet<Integer> weekendDays;
     private OnDateSelectedListener dateSelectedListener;
     public Date currentDate;
@@ -117,7 +119,7 @@ public class RussianCalendarView extends ConstraintLayout {
         currentCalendar = Calendar.getInstance();
         currentDate = Calendar.getInstance().getTime();
         activeDate = Calendar.getInstance().getTime(); // Initialize active date to today
-        holidays = new HashSet<>();
+        holidaysByType = new LinkedHashMap<>();
         weekendDays = new HashSet<>();
 
         adapter = new CalendarAdapter(context);
@@ -205,15 +207,10 @@ public class RussianCalendarView extends ConstraintLayout {
         this.detailsEnabled = enabled;
     }
 
-    public void setHolidays(HashSet<String> holidays) {
-        this.holidays = holidays != null ? holidays : new HashSet<>();
-        // УДАЛЯЕМ updateCalendar(); (он вызывал бесконечный цикл)
-
+    public void setHolidays(Map<String, String> holidaysByType) {
+        this.holidaysByType = holidaysByType != null ? holidaysByType : new LinkedHashMap<>();
         // Вместо этого обновляем адаптер, чтобы сетка календаря перерисовала праздники
         if (adapter != null) {
-            // Если у вас в адаптере есть метод для передачи праздников, вызовите его.
-            // Например: adapter.setHolidays(this.holidays);
-
             adapter.notifyDataSetChanged();
         }
     }
@@ -345,7 +342,8 @@ public class RussianCalendarView extends ConstraintLayout {
 
             // Count if it's not Saturday (7) or Sunday (1) and not a holiday
             if (dayOfWeek != Calendar.SATURDAY && dayOfWeek != Calendar.SUNDAY) {
-                if (!holidays.contains(dateStr)) {
+                String dt = holidaysByType != null ? holidaysByType.get(dateStr) : null;
+                if (!holidayRecord.TYPE_HOLIDAY.equals(dt)) {
                     workingDays++;
                 }
             }
@@ -381,8 +379,8 @@ public class RussianCalendarView extends ConstraintLayout {
         RussianHolidaysLoader.ensureYearLoaded(mContext, year,
                 new RussianHolidaysLoader.YearLoadedListener() {
                     @Override
-                    public void onYearLoaded(int y, HashSet<String> loadedHolidays) {
-                        setHolidays(loadedHolidays);
+                    public void onYearLoaded(int y, Map<String, String> loadedHolidaysByType) {
+                        setHolidays(loadedHolidaysByType);
                     }
                 });
     }
@@ -548,12 +546,18 @@ public class RussianCalendarView extends ConstraintLayout {
                 int dayOfWeek = dayCal.get(Calendar.DAY_OF_WEEK);
                 boolean isWeekend = (dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY);
 
-                // Check if it's a holiday
-                boolean isHoliday = holidays.contains(dateStr);
+                // Check holiday type from production calendar
+                String dayType = holidaysByType != null ? holidaysByType.get(dateStr) : null;
+                boolean isHoliday = holidayRecord.TYPE_HOLIDAY.equals(dayType);
+                boolean isShortDay = holidayRecord.TYPE_SHORTDAY.equals(dayType);
+                boolean isWorkday = holidayRecord.TYPE_WORKDAY.equals(dayType);
 
                 // Set background and text color
                 if (isHoliday || isWeekend) {
                     textView.setBackgroundColor(Color.parseColor("#FFCDD2")); // Light red for weekends/holidays
+                    textView.setTextColor(Color.RED);
+                } else if (isShortDay) {
+                    textView.setBackgroundResource(R.drawable.short_date_bg); // Pink frame + corner
                     textView.setTextColor(Color.RED);
                 } else {
                     textView.setBackgroundColor(Color.TRANSPARENT); // Transparent for working days
@@ -571,10 +575,14 @@ public class RussianCalendarView extends ConstraintLayout {
                 String activeDateStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(activeDate);
                 if (dateStr.equals(activeDateStr)) {
                     // Draw a custom border/frame around the active date
-                    textView.setBackgroundResource(R.drawable.active_date_frame);
+                    if (isShortDay) {
+                        textView.setBackgroundResource(R.drawable.short_date_bg);
+                    } else {
+                        textView.setBackgroundResource(R.drawable.active_date_frame);
+                    }
                     // Ensure text color is preserved
                     if (!dateStr.equals(currentDateStr)) {
-                        if (isHoliday || isWeekend) {
+                        if (isHoliday || isWeekend || isShortDay) {
                             textView.setTextColor(Color.RED);
                         } else {
                             textView.setTextColor(Color.WHITE);

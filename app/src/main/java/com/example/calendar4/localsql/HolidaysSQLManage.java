@@ -56,6 +56,7 @@ public class HolidaysSQLManage {
         int idxCountryCode = cursor.getColumnIndex("CountryCode");
         int idxHolidayDate = cursor.getColumnIndex("HolidayDate");
         int idxHolidayName = cursor.getColumnIndex("HolidayName");
+        int idxDayType = cursor.getColumnIndex("DayType");
         if (idxId >= 0 && !cursor.isNull(idxId)) record.id = cursor.getInt(idxId);
         if (idxCountryCode >= 0 && !cursor.isNull(idxCountryCode)) record.CountryCode = cursor.getString(idxCountryCode);
         if (idxHolidayName >= 0 && !cursor.isNull(idxHolidayName)) record.HolidayName = cursor.getString(idxHolidayName);
@@ -66,6 +67,9 @@ public class HolidaysSQLManage {
             } catch (Exception e) {
                 record.HolidayDate = null;
             }
+        }
+        if (idxDayType >= 0 && !cursor.isNull(idxDayType)) {
+            record.HolidayType = cursor.getString(idxDayType);
         }
         return record;
     }
@@ -78,6 +82,8 @@ public class HolidaysSQLManage {
             values.put("CountryCode", countryCode);
             values.put("HolidayDate", sdf.format(holiday.HolidayDate));
             SQLNullHelper.putText(values, "HolidayName", holiday.HolidayName);
+            String dayType = holiday.HolidayType != null ? holiday.HolidayType : holidayRecord.TYPE_HOLIDAY;
+            values.put("DayType", dayType);
             int rowsAffected = db.update("HOLIDAYS", values,
                     "CountryCode=? AND HolidayDate=?",
                     new String[]{countryCode, sdf.format(holiday.HolidayDate)});

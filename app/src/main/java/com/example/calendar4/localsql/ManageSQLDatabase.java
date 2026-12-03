@@ -26,7 +26,7 @@ import com.example.calendar4.records.holidayRecord;
  * Экраны продолжают работать через методы этого класса - вызовы не менялись.
  */
 public class ManageSQLDatabase extends SQLiteOpenHelper {
-    private static final int DATABASE_VERSION = 14;
+    private static final int DATABASE_VERSION = 15;
     public static final String DATABASE_NAME = "WGPlanDatabase.db";
 
     public static String AuthorName = null;
@@ -89,6 +89,7 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         upgradeToV12(db, oldVersion);
         upgradeToV13(db, oldVersion);
         upgradeToV14(db, oldVersion);
+        upgradeToV15(db, oldVersion);
         safetyNetColumns(db);
     }
 
@@ -249,6 +250,18 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
     // Version 14: иконки Button6Id
     private void upgradeToV14(SQLiteDatabase db, int oldVersion) {
         addColumnIfMissing(db, "CALPARAM", "Button6Id", "TEXT");
+    }
+
+    // Version 15 (Task 194): HOLIDAYS — колонка DayType (тип дня производственного календаря);
+    // также гарантируем наличие UNID в CONTACTS.
+    private void upgradeToV15(SQLiteDatabase db, int oldVersion) {
+        addColumnIfMissing(db, "HOLIDAYS", "DayType", "TEXT");
+        try {
+            db.execSQL("UPDATE HOLIDAYS SET DayType='HOLIDAY' WHERE DayType IS NULL OR DayType=''");
+        } catch (Exception e) {
+            // Non-fatal
+        }
+        addColumnIfMissing(db, "CONTACTS", "UNID", "TEXT");
     }
     // Safety net (Task 34): гарантируем наличие всех колонок, какие нужны приложению
     // (старые сборки могли иметь завышенную версию БД и пропустить классические миграции).

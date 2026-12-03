@@ -10,7 +10,9 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import com.example.calendar4.MainActivity;
 import com.example.calendar4.localsql.ManageSQLDatabase;
@@ -31,8 +33,8 @@ public final class RussianHolidaysLoader {
     private RussianHolidaysLoader() {
     }
 
-    /** Статический кэш нерабочих дней (производственный календарь) по датам "yyyy-MM-dd". */
-    private static final HashSet<String> holidaysCache = new HashSet<>();
+    /** Статический кэш дней производственного календаря: "yyyy-MM-dd" -> тип ("HOLIDAY"/"WORKDAY"/"SHORTDAY"). */
+    private static final LinkedHashMap<String, String> holidaysCache = new LinkedHashMap<>();
     /** Года, для которые кэш уже заполнен (из БД или интернета). */
     private static final HashSet<Integer> cachedYears = new HashSet<>();
     /** Флаг: был ли выполнен хотя бы один успешный fetch текущего года за запуск приложения. */
@@ -82,8 +84,8 @@ public final class RussianHolidaysLoader {
         act.holidaysFetcher.fetchHolidaysForYears(
                 new RussianHolidaysFetcher.HolidaysFetchListener() {
                     @Override
-                    public void onHolidaysFetched(HashSet<String> holidays) {
-                        saveHolidays(currentYear, holidays);
+                    public void onHolidaysFetched(Map<String, String> holidaysByType) {
+                        saveHolidays(currentYear, holidaysByType);
                         currentYearFetched = true;
                         loadFromDatabase(act, currentYear);
                     }
@@ -110,7 +112,7 @@ public final class RussianHolidaysLoader {
         if (dbHolidays != null && dbHolidays.length > 0) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
             for (holidayRecord hr : dbHolidays) {
-                if (hr.HolidayDate != null) holidaysCache.add(sdf.format(hr.HolidayDate));
+                if (hr.HolidayDate != null) holidaysCache.put(sdf.format(hr.HolidayDate), hr.HolidayType);
             }
             cachedYears.add(currentYear);
             return;
@@ -121,8 +123,8 @@ public final class RussianHolidaysLoader {
         act.holidaysFetcher = new RussianHolidaysFetcher();
         act.holidaysFetcher.fetchHolidaysForYear(currentYear, new RussianHolidaysFetcher.HolidaysFetchListener() {
             @Override
-            public void onHolidaysFetched(HashSet<String> holidays) {
-                saveHolidays(currentYear, holidays);
+            public void onHolidaysFetched(Map<String, String> holidaysByType) {
+                saveHolidays(currentYear, holidaysByType);
                 loadFromDatabase(act, currentYear);
             }
             @Override
@@ -148,82 +150,93 @@ public final class RussianHolidaysLoader {
         if (dbHolidays != null && dbHolidays.length > 0) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
             for (holidayRecord hr : dbHolidays) {
-                if (hr.HolidayDate != null) holidaysCache.add(sdf.format(hr.HolidayDate));
+                if (hr.HolidayDate != null) holidaysCache.put(sdf.format(hr.HolidayDate), hr.HolidayType);
             }
             cachedYears.add(year);
             listener.onYearLoaded(year, getHolidaysForYear(ctx, year));
             return;
         }
         if (!isNetworkAvailable(ctx)) {
-            listener.onYearLoaded(year, new HashSet<String>());
+            listener.onYearLoaded(year, new LinkedHashMap<String, String>());
             return;
         }
         RussianHolidaysFetcher fetcher = new RussianHolidaysFetcher();
         fetcher.fetchHolidaysForYear(year, new RussianHolidaysFetcher.HolidaysFetchListener() {
             @Override
-            public void onHolidaysFetched(HashSet<String> holidays) {
-                saveHolidays(year, holidays);
+            public void onHolidaysFetched(Map<String, String> holidaysByType) {
+                saveHolidays(year, holidaysByType);
                 cachedYears.add(year);
                 listener.onYearLoaded(year, getHolidaysForYear(ctx, year));
             }
             @Override
             public void onError(String error) {
-                listener.onYearLoaded(year, new HashSet<String>());
+                listener.onYearLoaded(year, new LinkedHashMap<String, String>());
             }
         });
     }
 
     public interface YearLoadedListener {
-        void onYearLoaded(int year, HashSet<String> holidays);
+        void onYearLoaded(int year, Map<String, String> holidaysByType);
     }
 
     /**
      * Возвращает нерабочие дни для указанного года из кэша или из локальной БД.
      * Если данных нет — возвращает пустое множество.
      */
-    static HashSet<String> getHolidaysForYear(Context ctx, int year) {
+    static Map<String, String> getHolidaysForYear(Context ctx, int year) {
         if (cachedYears.contains(year) && !holidaysCache.isEmpty()) {
-            HashSet<String> result = new HashSet<>();
+            LinkedHashMap<String, String> result = new LinkedHashMap<>();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
             Calendar c = Calendar.getInstance();
-            for (String dateStr : holidaysCache) {
+            for (Map.Entry<String, String> entry : holidaysCache.entrySet()) {
+                String dateStr = entry.getKey();
                 try {
                     c.setTime(sdf.parse(dateStr));
                     if (c.get(Calendar.YEAR) == year) {
-                        result.add(dateStr);
+                        result.put(dateStr, entry.getValue());
                     }
                 } catch (Exception ignored) { }
             }
             return result;
         }
         holidayRecord[] holidays = MainActivity.owerDb.getHolidays("RUS", year);
-        HashSet<String> holidayStrings = new HashSet<>();
+        LinkedHashMap<String, String> holidayStrings = new LinkedHashMap<>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
         for (holidayRecord holiday : holidays) {
             if (holiday.HolidayDate != null) {
                 String ds = sdf.format(holiday.HolidayDate);
-                holidayStrings.add(ds);
-                holidaysCache.add(ds);
+                String type = holiday.HolidayType != null ? holiday.HolidayType : holidayRecord.TYPE_HOLIDAY;
+                holidayStrings.put(ds, type);
+                holidaysCache.put(ds, type);
             }
         }
         cachedYears.add(year);
         return holidayStrings;
     }
 
-    // Преобразует HashSet строк "yyyy-MM-dd Имя" в holidayRecord[] и сохраняет в БД
-    private static void saveHolidays(int currentYear, HashSet<String> holidays) {
-        holidayRecord[] holidayRecords = new holidayRecord[holidays.size()];
+    // Преобразует Map "yyyy-MM-dd -> тип" в holidayRecord[] и сохраняет в БД
+    private static void saveHolidays(int currentYear, Map<String, String> holidaysByType) {
+        holidayRecord[] holidayRecords = new holidayRecord[holidaysByType.size()];
         int index = 0;
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-        for (String holidayStr : holidays) {
-            // Assuming format is "yyyy-MM-dd HolidayName" or just date
+        for (Map.Entry<String, String> entry : holidaysByType.entrySet()) {
+            String dateStr = entry.getKey();
+            String type = entry.getValue();
             try {
-                String[] parts = holidayStr.split(" ", 2);
-                if (parts.length >= 1) {
-                    Date holidayDate = sdf.parse(parts[0]);
-                    String holidayName = parts.length > 1 ? parts[1] : "Праздник";
-                    holidayRecords[index++] = new holidayRecord("RUS", holidayDate, holidayName);
+                Date holidayDate = sdf.parse(dateStr);
+                String holidayName;
+                switch (type) {
+                    case holidayRecord.TYPE_SHORTDAY:
+                        holidayName = "Сокращённый день";
+                        break;
+                    case holidayRecord.TYPE_WORKDAY:
+                        holidayName = "Рабочий день (перенос)";
+                        break;
+                    default:
+                        holidayName = "Праздник";
+                        break;
                 }
+                holidayRecords[index++] = new holidayRecord("RUS", holidayDate, holidayName, type);
             } catch (Exception e) {
                 // Skip invalid entries
             }
@@ -240,13 +253,14 @@ public final class RussianHolidaysLoader {
      */
     static void loadFromDatabase(MainActivity act, int year) {
         holidayRecord[] holidays = MainActivity.owerDb.getHolidays("RUS", year);
-        HashSet<String> holidayStrings = new HashSet<>();
+        LinkedHashMap<String, String> holidayStrings = new LinkedHashMap<>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
         for (holidayRecord holiday : holidays) {
             if (holiday.HolidayDate != null) {
                 String ds = sdf.format(holiday.HolidayDate);
-                holidayStrings.add(ds);
-                holidaysCache.add(ds);
+                String type = holiday.HolidayType != null ? holiday.HolidayType : holidayRecord.TYPE_HOLIDAY;
+                holidayStrings.put(ds, type);
+                holidaysCache.put(ds, type);
             }
         }
         cachedYears.add(year);

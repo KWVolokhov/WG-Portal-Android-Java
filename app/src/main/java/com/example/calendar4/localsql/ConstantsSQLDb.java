@@ -211,6 +211,7 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
             "CountryCode TEXT NOT NULL, " +
             "HolidayDate DATE NOT NULL, " +
             "HolidayName TEXT NOT NULL, " +
+            "DayType TEXT NOT NULL DEFAULT 'HOLIDAY', " +
             "UNIQUE(CountryCode, HolidayDate)" +
             ")";
     
