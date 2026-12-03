@@ -111,7 +111,7 @@
             android:name=".help.CrashActivity"
             android:exported="false"
             android:launchMode="singleTask"
-             />
+            android:process=":crash" />
 
         <activity
             android:name=".health.LivetypeActivity"

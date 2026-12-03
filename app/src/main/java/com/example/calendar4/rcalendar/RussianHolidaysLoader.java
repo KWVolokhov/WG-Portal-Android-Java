@@ -70,9 +70,9 @@ public final class RussianHolidaysLoader {
         boolean needsUpdate = MainActivity.owerDb.needsHolidayUpdate("RUS", currentYear, currentMonth);
         if (RussianHolidaysFetcher.yearsToFetch().size() > 1 && MainActivity.owerDb.needsHolidayUpdate("RUS", currentYear + 1, 1))
             needsUpdate = true;
-        if (!needsUpdate && !isFirstDayOfMonth) {
+        if (!needsUpdate && !isFirstDayOfMonth) { //Зарузка производственного календаря каждый раз
             loadFromDatabase(act, currentYear);
-            return;
+            //return;
         }
         if (!isNetworkAvailable(act)) {
             act.runOnUiThread(() -> Toast.makeText(act,
@@ -264,9 +264,15 @@ public final class RussianHolidaysLoader {
             }
         }
         cachedYears.add(year);
-        RussianCalendarView russianCalendar = act.findViewById(R.id.calendarView1);
-        russianCalendar.setHolidays(holidayStrings);
+
         act.runOnUiThread(() -> {
+            if (act.isFinishing() || act.isDestroyed()) return;
+
+            RussianCalendarView russianCalendar = act.findViewById(R.id.calendarView1);
+            if (russianCalendar != null) {
+                russianCalendar.setHolidays(holidayStrings);
+            }
+
             String msg = "Производственный календарь загружен: " + holidayStrings.size() + " дней";
             Toast.makeText(act, msg, Toast.LENGTH_SHORT).show();
         });
