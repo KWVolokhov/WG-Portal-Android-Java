@@ -19,8 +19,21 @@ import java.util.concurrent.Executors;
 
 public class RussianHolidaysFetcher {
     private static final String TAG = "RussianHolidaysFetcher";
-    private static final String HOLIDAYS_API_URL = "https://date.nager.at/api/v3/PublicHolidays/";
-    private static final String HOLIDAYS_API_URL_BACKUP = "https://date.nager.at/api/v2/PublicHolidays/";
+	private static final String HOLIDAYS_API_URL1 = "https://calendar.kuzyak.in/api/holidays?country=RU&year=";
+	//https://calendar.kuzyak.in/api/calendar/2026/holidays		//но это только праздники, не подходит для производственного календаря совсем
+	private static final String HOLIDAYS_API_URL2 = "https://htmlweb.ru/service/holidays.php?country=RU&year=";
+	/*
+	Чтобы добиться результата его надо переделать
+	Если вы хотите остаться на htmlweb.ru, замените URL веб-страницы на их реальный JSON-метод /json/calendar/month (вызывать по очереди для каждого месяца с 1 по 12) 
+	или /json/calendar/daytype — только они учитывают переносы и сокращённые дни (0 — рабочий, 1 — выходной, 2 — сокращённый, 4 — перенос):
+	*/
+    private static final String HOLIDAYS_API_URL3 = "https://date.nager.at/api/v3/PublicHolidays/"; //но это только праздники, не подходит для производственного календаря совсем
+    private static final String HOLIDAYS_API_URL4 = "https://date.nager.at/api/v2/PublicHolidays/"; //но это только праздники, не подходит для производственного календаря совсем
+	
+	//GET https://isdayoff.ru/api/getdata?year=2026&cc=ru&pre=1	//Мог бы помочь, возвращает не Json а строку с 1 января по 31 декабря символ на день 
+	//(0 — рабочий день;1 — нерабочий день (выходной, праздник или перенос);2 — сокращённый рабочий день.)
+	//&pre=1 если убрать из запроса сокращенные дни будет помечать однаково с рабочими - 0
+	// может за месяц https://isdayoff.ru/api/getdata?year=2026&month=12&cc=ru&pre=1
     private static final int CONNECT_TIMEOUT_MS = 30000; // 30 seconds — BV5300Plus может быть медленным
     private static final int READ_TIMEOUT_MS = 30000;    // 30 seconds
     private static final int MAX_RETRIES = 2;            // повтор при таймауте/сетевой ошибке
@@ -49,10 +62,10 @@ public class RussianHolidaysFetcher {
             // 2 — htmlweb.ru (.ru домен),
             // 3 — date.nager.at v3 (основной), 4 — date.nager.at v2 (резерв)
             String[] apiUrls = {
-                    "https://calendar.kuzyak.in/api/holidays?country=RU&year=" + year,
-                    "https://htmlweb.ru/service/holidays.php?country=RU&year=" + year,
-                    HOLIDAYS_API_URL + year + "/RU",
-                    HOLIDAYS_API_URL_BACKUP + year + "/RU"
+                    HOLIDAYS_API_URL1 + year,
+                    HOLIDAYS_API_URL2 + year,
+                    HOLIDAYS_API_URL3 + year + "/RU",
+                    HOLIDAYS_API_URL4 + year + "/RU"
             };
             int urlIndex = 0;
 
