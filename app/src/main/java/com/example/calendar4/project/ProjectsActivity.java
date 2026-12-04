@@ -210,12 +210,10 @@ public class ProjectsActivity extends BaseScreenActivity {
         listView.setAdapter(adapter);
         listView.setOnItemClickListener(null);
     }
-
     private void setupButtons() {
         btnNew.setOnClickListener(v -> addRecord());
         btnBack.setOnClickListener(v -> finish());
     }
-
     /** Добавление: режимы Все/Рабочие - диалог выбора типа; связанные - тип по источнику. */
     private void addRecord() {
         if (sourceForm == null) {

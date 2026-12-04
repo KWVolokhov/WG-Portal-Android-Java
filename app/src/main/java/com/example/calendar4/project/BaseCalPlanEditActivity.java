@@ -419,7 +419,6 @@ public abstract class BaseCalPlanEditActivity extends BaseScreenActivity {
         setRowVisible(btnTasks, projectLike);
         if (projectLike) btnTasks.setOnClickListener(v -> openTasksList(form));
     }
-
     /** Task 124: открывает список задач проекта (или проектов/задач заявки). Task 138. */
     private void openTasksList(String form) {
         String name = editTextName.getText().toString().trim();

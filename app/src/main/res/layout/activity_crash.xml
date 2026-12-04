@@ -54,16 +54,7 @@
             android:layout_height="wrap_content"
             android:text="Перезапустить"
             android:layout_marginEnd="8dp" />
-    </LinearLayout>
-
     <!-- Кнопка закрытия — отдельным рядом, ImageButton с крестиком (как btnBack на других экранах) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end"
-        android:layout_marginTop="8dp">
-
         <ImageButton
             android:id="@+id/btnExit"
             android:layout_width="32dp"
@@ -72,5 +63,4 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Закрыть приложение" />
     </LinearLayout>
-
 </LinearLayout>

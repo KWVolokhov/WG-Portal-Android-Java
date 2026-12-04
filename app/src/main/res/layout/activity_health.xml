@@ -24,6 +24,15 @@
             android:layout_marginEnd="8dp" />
 
         <ImageButton
+            android:id="@+id/btnManGraph"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_manschema"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Схема здоровья"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="8dp" />
+        <ImageButton
             android:id="@+id/btnNew"
             android:layout_width="32dp"
             android:layout_height="32dp"

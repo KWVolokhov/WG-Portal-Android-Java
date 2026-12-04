@@ -87,6 +87,12 @@
             android:exported="false"
              />
 
+        <!-- Task 195: экран \"Схема здоровья\" (полноэкранная картинка ic_manschema) -->
+        <activity
+            android:name=".health.HealthManDiagramActivity"
+            android:exported="false"
+             />
+
         <activity
             android:name=".ParamsActivity"
             android:exported="false"

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Свинья: круглая голова, уши, рыло -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- голова -->
+    <path
+        android:name="head"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M12,13 a5.5,4.5 0 1,0 0.01,0z" />
+    <!-- рыло -->
+    <path
+        android:name="pig"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:pathData="M10.5,14 Q12,16 13.5,14 Q13.8,13.5 13.4,13 Q12,12.6 10.6,13 Q10.2,13.5 10.5,14 Z" />
+    <!-- ноздри и глаза -->
+    <path
+        android:name="eyase"
+        android:fillColor="#FFFFFF"
+        android:pathData="M11.3,13.8a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0 M8.8,10.8a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0 M13.6,10.8a0.8,0.8 0 1,0 1.6,0a0.8,0.8 0 1,0 -1.6,0" />
+</vector>

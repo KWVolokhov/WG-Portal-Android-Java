@@ -48,7 +48,8 @@
 | 9 | `RememberActivity` | `activity_input_cal_plan.xml` | Карточка Напоминания | Редактирование | NOTEPLAN / `NoteRememSQLManage` |
 | 10 | `HistoryActivity` | `activity_history.xml` | «<дата> История»; 3 строки в списке: название / дата создания со временем / текст, сверху самая поздняя (Task 129) | Список | HISTORY / `HistorySQLManage` |
 | 11 | `HistoryEditActivity` | `activity_input_cal_plan.xml` | Карточка Истории | Редактирование | HISTORY / `HistorySQLManage` |
-| 12 | `HealthActivity` | `activity_health.xml` | «<дата> Health» + кнопка Add | Список; Task 186: btnNew — диалог выбора по именам записей справочника LIVETYPE (почти все значения); новая Health-запись копируется из выбранной livetypeRecord через `HealthOperations` (тот же механизм, что у кнопок `MainQuickButtons`); Task 145: 2-я строка — время записи (Okdate/StartDate, `dd.MM.yyyy HH:mm:ss`), 3-я — Info/Comment. Task 149: между `editTextHealthFilter` и `listViewHealth` строка `textViewHealthTotal` — «Итог: Xкг, Yл, Zшг» (сумма веса еды HealthEat→FoodWeight, объёма питья HealthDrink→DrinkValue, шагов HealthSport→Steps за весь день, без учёта фильтра; пусто = 0, дробные — до 2 знаков) | HEALTHPLAN / `HealthSQLManage` |
+| 12 | `HealthActivity` | `activity_health.xml` | «<дата> Health» + кнопка Add | Список; Task 186: btnNew — диалог выбора по именам записей справочника LIVETYPE (почти все значения); новая Health-запись копируется из выбранной livetypeRecord через `HealthOperations` (тот же механизм, что у кнопок `MainQuickButtons`); Task 145: 2-я строка — время записи (Okdate/StartDate, `dd.MM.yyyy HH:mm:ss`), 3-я — Info/Comment. Task 149: между `editTextHealthFilter` и `listViewHealth` строка `textViewHealthTotal` — «Итог: Xкг, Yл, Zкалл» (сумма веса еды FoodWeight, объёма питья DrinkValue, калорий Kallory за весь день, без учёта фильтра; пусто = 0, дробные — до 2 знаков). Кнопка `btnManGraph` (иконка `ic_manschema`) открывает `HealthManDiagramActivity`. | HEALTHPLAN / `HealthSQLManage` |
+| 28 | `HealthManDiagramActivity` | `activity_health_man_diagram.xml` | «<дата> Схема здоровья»; титл программы «Календарный план» | Полноэкранная картинка `ic_manschema` (Task 195: вектор, `android:name="head"` — зона головы); строка `textViewHealthTotal` — «Итог: Xкг, Yл, Zкалл»; кнопка `btnBack` (крестик) закрывает экран. Нет поля поиска. Тап по картинке показывает сумму поля `Head` за день (Toast). | HEALTHPLAN / `HealthSQLManage` (только чтение) |
 | 13 | `HealthEditActivity` | `activity_input_cal_plan.xml` | Карточка Health | Редактирование | HEALTHPLAN / `HealthSQLManage` |
 | 14 | `HealthEatActivity` | `activity_input_cal_plan.xml` | Карточка Еды | Редактирование | HEALTHPLAN / `HealthSQLManage` |
 | 15 | `HealthDrinkActivity` | `activity_input_cal_plan.xml` | Карточка Гидратации | Редактирование | HEALTHPLAN / `HealthSQLManage` |
@@ -115,6 +116,8 @@ AppCompatActivity
 |   |                                        ManageSQLDatabase, MessageListItem, InfoFieldView,
 |   |                                        HealthSQLManage, LivetypeSQLManage, calPlanRecord,
 |   |                                        healthPlanRecord, livetypeRecord)
+|   |   +-- HealthManDiagramActivity        (полноэкранная схема здоровья ic_manschema, строка Итог, тап по голове — сумма Head за день;
+|   |   |                                    ManageSQLDatabase, HealthSQLManage, healthPlanRecord)
 |   +-- LivetypeActivity                    (Список шаблонных активностей по HEALTH;
 |   |                                        ManageSQLDatabase, MessageListItem, LivetypeSQLManage,
 |   |                                        livetypeRecord)
@@ -193,6 +196,7 @@ CrashActivity (extends android.app.Activity, singleTask)
 | Китайские знаки | `ic_cn_*.xml` (12 шт.) | Перерисованы головы животных (особенно Собака, Лошадь, Обезьяна, Свинья, Крыса, Петух); тот же стиль (Task 168) | `RussianCalendarView` |
 | Иконки типов записей | `ic_type_project.xml`, `ic_type_task.xml`, `ic_type_request.xml` | Единый вид «документ»; буква в левом верхнем углу: `P` (зелёная `#4CAF50`), `T` (красная `#F44336`), `R` (синяя `#0D47A1`); убрана `android:tint`, заданы явные цвета (Task 169) | `MainActivity.typeIconForForm`, `StatusIconFactory`, `MessageListItem` |
 | Радость / шагомер | `ic_joy.xml`, `ic_pedometer.xml` | `ic_joy`: 2 бутылки (вино, коньяк) + рюмка коньяка; `ic_pedometer`: схематичный бегун с ветром (Task 170) | `HealthActivity.iconForForm`, `MainQuickButtons` |
+| Схема здоровья | `ic_manschema.xml` | Векторная картинка тела (свинья): голова (`android:name="head"`), рыло, глаза/ноздри; 24×24 viewport, используется как полноэкранный фон на `HealthManDiagramActivity` и иконка кнопки `btnManGraph` на `HealthActivity` (Task 195) | `HealthActivity` (кнопка `btnManGraph`), `HealthManDiagramActivity` (полноэкранный ImageView) |
 
 Удаление `ic_type_health_drink.xml`, `ic_type_health_eat.xml`, `ic_type_health_sport.xml` НЕ выполнено — все три ссылкуются в `MainActivity.typeIconForForm` (Case `HealthEat`/`HealthDrink`/`HealthSport`), поэтому они используются (Task 171).
 
@@ -225,3 +229,4 @@ Task 172 — иконка в списках активностей: в `MessageL
 5. Не удалять реализованные пункты; нереализованное помечать «НЕ реализовано».
 6. Формат: таблицы с точными именами (класс, файл, id) — это машиночитаемая часть для ИИ; текстовые пояснения — для архитектора.
 7. Изменения backend-схемы (таблицы/менеджеры) фиксировать в `ArchitectureLocalBackEnd.md`, синхронизации — в `ArchitectureServerSynkhro.md`.
+

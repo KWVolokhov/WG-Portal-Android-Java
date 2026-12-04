@@ -102,7 +102,7 @@ public class HelpConstants {
 		if(PARAMS_ACTIVITY.equals(currentTitle)) return HISTORY_ACTIVITY;
 		if(HISTORY_ACTIVITY.equals(currentTitle)) return HISTORY_EDIT_ACTIVITY;
 		if(HISTORY_EDIT_ACTIVITY.equals(currentTitle)) return HEALTH_ACTIVITY;
-        if(SYNCHRO_ACTIVITY.equals(currentTitle)) return SYNCHRO_ACTIVITY;
+        if(HEALTH_ACTIVITY.equals(currentTitle)) return SYNCHRO_ACTIVITY;
         return MAIN_ACTIVITY;
     }
     public static String getPrevTitle(String currentTitle) {
