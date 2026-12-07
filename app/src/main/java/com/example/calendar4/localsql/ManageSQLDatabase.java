@@ -587,4 +587,9 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
     public boolean needsHolidayUpdate(String countryCode, int year, int month) {
         return new HolidaysSQLManage(getReadableDatabase()).needsHolidayUpdate(countryCode, year, month);
     }
+
+    /** Удаление производственного календаря страны за указанный год. */
+    public void deleteHolidays(String countryCode, int year) {
+        new HolidaysSQLManage(getWritableDatabase()).deleteHolidays(countryCode, year);
+    }
 }

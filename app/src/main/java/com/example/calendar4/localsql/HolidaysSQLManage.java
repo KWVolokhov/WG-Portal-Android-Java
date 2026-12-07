@@ -91,6 +91,15 @@ public class HolidaysSQLManage {
         }
     }
 
+    /** Удаление производственного календаря страны за указанный год (для пересчета). */
+    public void deleteHolidays(String countryCode, int year) {
+        String dateFrom = year + "-01-01";
+        String dateTo = year + "-12-31";
+        db.delete("HOLIDAYS",
+                "CountryCode=? AND HolidayDate>=? AND HolidayDate<=?",
+                new String[]{countryCode, dateFrom, dateTo});
+    }
+
     /** Проверка: нет ли в БД праздников с начала указанного месяца. */
     public boolean needsHolidayUpdate(String countryCode, int year, int month) {
         String dateFrom = year + "-" + String.format("%02d", month) + "-01";

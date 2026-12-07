@@ -38,7 +38,7 @@
 | # | Класс | Layout | Название экрана | Тип | Локальный Backend (таблица / менеджер) |
 |---|---|---|---|---|---|
 | 1 | `MainActivity` | `activity_main.xml` | «Календарный план» | Список + календарь | CALPLAN, HISTORY, NOTEPLAN, HEALTHPLAN / `ManageSQLDatabase` |
-| 2 | `ParamsActivity` | `activity_params.xml` | «Параметры» | Настройки, 1 запись; кнопка `btnSync` «Синхронизовать» (Task 143: обмен CalParamRecord с сервером через `SynchroCal`, Toast результата) | CALPARAM / `ManageSQLDatabase` (`CalParamRecord`) |
+| 2 | `ParamsActivity` | `activity_params.xml` | «Параметры» | Настройки, 1 запись; кнопка `btnSync` «Синхронизовать» (Task 143: обмен CalParamRecord с сервером через `SynchroCal`, Toast результата); кнопка `btnUpdateCalendar` «Обновить Календарь» (Task 196: диалог года, очистка HOLIDAYS за год, пересчет производственного календаря через `RussianHolidaysFetcher`) | CALPARAM / `ManageSQLDatabase` (`CalParamRecord`) |
 | 3 | `ContactsActivity` | `activity_contacts.xml` | «Контакты» | Список + фильтр по набору букв | CONTACTS / `ManageSQLDatabase` |
 | 4 | `EditContactActivity` | `activity_editcontact.xml` | Карточка контакта | Редактирование | CONTACTS / `ManageSQLDatabase` |
 | 5 | `ProjectsActivity` | `activity_projects.xml` | Универсальный экран списков (Task 138, объединил ProjectTasksActivity): «Проекты\Все» / «Проекты\Рабочие» (extra `EXTRA_WORK_MODE`), «Для проекта: <имя>» / «Для заявки: <имя>» (extras `sourceForm`/`sourceUnid`/`sourceName`; фабрики `allIntent`/`projectIntent`/`requestIntent`/`linkedIntent`) | Список + поиск от 3 символов + добавление по режиму | CALPLAN / `ManageSQLDatabase` |

@@ -75,6 +75,15 @@
             android:layout_gravity="center_vertical" />
     </LinearLayout>
 
+    <!-- Task 196: кнопка "Обновить Календарь" под строкой "Стартовая страница" -->
+    <Button
+        android:id="@+id/btnUpdateCalendar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        android:text="Обновить Календарь" />
+
     <!-- Ведущий field, based on the "Постановщик" field from activity_input_cal_plan.xml -->
     <LinearLayout
         android:layout_width="match_parent"

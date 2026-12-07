@@ -45,7 +45,7 @@
 | `CalPlanSQLManage` | CALPLAN (Project/Task/Request) | `upsert`, `delete`, `getByDate` (диапазон StartDate..EndDate, Task 38), `getByForm`, `getProjectsTasks` (Все/Рабочие), `getTasksByProject`, `getProjectsByRequestName` |
 | `CalParamSQLManage` | CALPARAM | `get` (умолчания Height/Weight/Age/AttachFolder/DBName, Tasks 54/100), `upsert`, `updateSyncTime` (Task 143: корректировка только поля SyncTime) |
 | `ContactsSQLManage` | CONTACTS | `getContactById`/`getContactByPhone`/`getContactBySurnameFirstName`, `upsertContact` (+ запись в HISTORY «Добавление/Изменение»), `deleteContact` (снимок в HISTORY), `getContacts` |
-| `HolidaysSQLManage` | HOLIDAYS | `getHolidays`, `upsertHolidays`, `needsHolidayUpdate` |
+| `HolidaysSQLManage` | HOLIDAYS | `getHolidays`, `upsertHolidays`, `deleteHolidays` (Task 196: очистка производственного календаря за год), `needsHolidayUpdate` |
 | `HistorySQLManage` | HISTORY | upsert / delete / getById / выборка по дате (record = calPlanRecord, сортировка `Okdate DESC, id DESC` — сверху самая поздняя) |
 | `NoteRememSQLManage` | NOTEPLAN | `upsertNote`, `deleteNote`, `getNoteById`, `getNotesByDate` |
 | `HealthSQLManage` | HEALTHPLAN | upsert / delete / getById / выборка по дате (record = healthPlanRecord) |
@@ -72,7 +72,7 @@
 | Класс | Роль |
 |---|---|
 | `Pedometer` | Реальный шагомер, разрешение ACTIVITY_RECOGNITION (Android 10+); запись Steps в HEALTHPLAN |
-| `RussianHolidaysFetcher` | Загрузка производственного календаря по HTTP (`HttpURLConnection`) в таблицу HOLIDAYS; Task 144: с 1 сентября — текущий и следующий год (`fetchHolidaysForYears`, список лет `yearsToFetch()`). Task 194: шлюзы: 1) `isdayoff.ru/api/getdata?year=YYYY&cc=ru&pre=1` — строка за год (символ на день: 0=рабочий, 1=нерабочий, 2=сокращённый); 2) `htmlweb.ru/json/calendar/list?country=RU&type=1&d_from=...&d_to=...&perpage=200` — JSON список дней за период. Возвращает `Map<yyyy-MM-dd, тип>` где тип = HOLIDAY/WORKDAY/SHORTDAY. Таймауты 30 с connect / 30 с read. |
+| `RussianHolidaysFetcher` | Загрузка производственного календаря по HTTP (`HttpURLConnection`) в таблицу HOLIDAYS; Task 144: с 1 сентября — текущий и следующий год (`fetchHolidaysForYears`, список лет `yearsToFetch()`). Task 197: разделено на 2 метода — `fetchIsdayoffYear(year, listener)` для API_ISDAYOFF_YEAR (обрабатывает ошибки «101», «199») и `fetchHtmlwebList(year, listener)` для API_HTMLWEB_LIST (JSONObject с ключами «0», «1», …, «limit», поле `type`: 1=HOLIDAY, 2=SHORTDAY, 4=WORKDAY); универсальный `fetchHolidaysForYear(year, listener)` пробует isdayoff.ru, при ошибке — htmlweb.ru. Возвращает `Map<yyyy-MM-dd, тип>` где тип = HOLIDAY/WORKDAY/SHORTDAY. Таймауты 30 с connect / 30 с read. |
 | `RussianHolidaysLoader` | Управляет производственным календарем: статический кэш `holidaysCache` (`Map<yyyy-MM-dd, тип>`), загрузка для любого года (`ensureYearLoaded`, `getHolidaysForYear`), гарантированная загрузка текущего года с одной повторной попыткой за запуск (`ensureCurrentYearLoaded`, Task 167), сохранение в БД через `HolidaysSQLManage` |
 | `SynchroCal` | Task 143: обмен с сервером (POST JSON, Basic-авторизация): отправка CalParamRecord, получение подтверждения и номера сессии, корректировка CALPARAM.SyncTime; детали — в `ArchitectureServerSynkhro.md` |
 | `WGPortalApp` | Application (`android:name` в манифесте); ставит `HardcoreCrashHandler` в `onCreate` до любых экранов (Task 134) |

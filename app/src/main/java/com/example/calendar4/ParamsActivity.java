@@ -1,6 +1,7 @@
 package com.example.calendar4;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -18,12 +19,15 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Map;
 
 import com.example.calendar4.localsql.ManageSQLDatabase;
 import com.example.calendar4.records.CalParamRecord;
 import com.example.calendar4.localsql.LivetypeSQLManage;
 import com.example.calendar4.records.livetypeRecord;
 import com.example.calendar4.records.ContactRecord;
+import com.example.calendar4.rcalendar.RussianHolidaysFetcher;
 
 public class ParamsActivity extends BaseScreenActivity {
     // "Стартовая страница" picker: display labels -> stored values (CALPARAM.StartPage)
@@ -58,6 +62,7 @@ public class ParamsActivity extends BaseScreenActivity {
     private ImageButton btnOK;
     private ImageButton btnCancel;
     private Button btnSync;                // Task 143: запуск синхронизации с сервером
+    private Button btnUpdateCalendar;      // Task 196: обновление производственного календаря
 
     private ManageSQLDatabase owerDb;
     private CalParamRecord currentRecord;
@@ -96,6 +101,7 @@ public class ParamsActivity extends BaseScreenActivity {
         btnOK = findViewById(R.id.btnOK);
         btnCancel = findViewById(R.id.btnCancel);
         btnSync = findViewById(R.id.btnSync);
+        btnUpdateCalendar = findViewById(R.id.btnUpdateCalendar);
 
         // Initialize database and load current parameters
         // owerDb = new ManageSQLDatabase(this);
@@ -207,6 +213,93 @@ public class ParamsActivity extends BaseScreenActivity {
             @Override
             public void onClick(View v) {
                 startSync();
+            }
+        });
+
+        // Task 196: кнопка «Обновить Календарь» — очистка и пересчет производственного календаря
+        btnUpdateCalendar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showUpdateCalendarDialog();
+            }
+        });
+    }
+
+    // Task 196: диалог ввода года с значением по умолчанию = текущий год
+    private void showUpdateCalendarDialog() {
+        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+        final EditText input = new EditText(this);
+        input.setText(String.valueOf(currentYear));
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        input.setSelection(input.getText().length());
+
+        new AlertDialog.Builder(this)
+                .setTitle("Обновить производственный календарь")
+                .setMessage("Введите год для очистки и пересчета:")
+                .setView(input)
+                .setPositiveButton("ОК", (dialog, which) -> {
+                    String yearStr = input.getText().toString().trim();
+                    int year;
+                    try {
+                        year = Integer.parseInt(yearStr);
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(ParamsActivity.this, "Некорректный год", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    updateCalendarForYear(year);
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    // Task 196: очистка HOLIDAYS за год и пересчет производственного календаря с интернета
+    private void updateCalendarForYear(final int year) {
+        // 1. Очищаем производственный календарь за указанный год в локальном хранилище
+        owerDb.deleteHolidays("RUS", year);
+
+        // 2. Загружаем производственный календарь с интернета
+        RussianHolidaysFetcher fetcher = new RussianHolidaysFetcher();
+        fetcher.fetchHolidaysForYear(year, new RussianHolidaysFetcher.HolidaysFetchListener() {
+            @Override
+            public void onHolidaysFetched(Map<String, String> holidaysByType) {
+                // Сохраняем в БД
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
+                java.util.ArrayList<com.example.calendar4.records.holidayRecord> records = new java.util.ArrayList<>();
+                for (Map.Entry<String, String> entry : holidaysByType.entrySet()) {
+                    try {
+                        java.util.Date date = sdf.parse(entry.getKey());
+                        String type = entry.getValue();
+                        String name;
+                        switch (type) {
+                            case com.example.calendar4.records.holidayRecord.TYPE_SHORTDAY:
+                                name = "Сокращённый день";
+                                break;
+                            case com.example.calendar4.records.holidayRecord.TYPE_WORKDAY:
+                                name = "Рабочий день (перенос)";
+                                break;
+                            default:
+                                name = "Праздник";
+                                break;
+                        }
+                        records.add(new com.example.calendar4.records.holidayRecord("RUS", date, name, type));
+                    } catch (Exception ignored) { }
+                }
+                if (!records.isEmpty()) {
+                    com.example.calendar4.records.holidayRecord[] arr = records.toArray(new com.example.calendar4.records.holidayRecord[0]);
+                    owerDb.upsertHolidays("RUS", year, arr);
+                }
+                ParamsActivity.this.runOnUiThread(() ->
+                        Toast.makeText(ParamsActivity.this,
+                                "Производственный календарь за " + year + " обновлен: " + records.size() + " дней",
+                                Toast.LENGTH_LONG).show());
+            }
+
+            @Override
+            public void onError(String error) {
+                ParamsActivity.this.runOnUiThread(() ->
+                        Toast.makeText(ParamsActivity.this,
+                                "Ошибка обновления производственного календаря: " + error,
+                                Toast.LENGTH_LONG).show());
             }
         });
     }
