@@ -92,7 +92,7 @@ public final class RussianHolidaysLoader {
                     @Override
                     public void onError(String error) {
                         act.runOnUiThread(() -> Toast.makeText(act,
-                                "Ошибка загрузки праздников: " + error, Toast.LENGTH_SHORT).show());
+                                "Ошибка загрузки производственного календаря "+currentYear+": " + error, Toast.LENGTH_SHORT).show());
                         loadFromDatabase(act, currentYear);
                     }
                 });
@@ -130,7 +130,7 @@ public final class RussianHolidaysLoader {
             @Override
             public void onError(String error) {
                 act.runOnUiThread(() -> Toast.makeText(act,
-                        "Ошибка загрузки производственного календаря: " + error, Toast.LENGTH_SHORT).show());
+                        "Ошибка загрузки производственного календаря "+currentYear+": " + error, Toast.LENGTH_SHORT).show());
                 loadFromDatabase(act, currentYear);
             }
         });
@@ -273,7 +273,7 @@ public final class RussianHolidaysLoader {
                 russianCalendar.setHolidays(holidayStrings);
             }
 
-            String msg = "Производственный календарь загружен: " + holidayStrings.size() + " дней";
+            String msg = "Производственный календарь "+year+" загружен: " + holidayStrings.size() + " дней";
             Toast.makeText(act, msg, Toast.LENGTH_SHORT).show();
         });
     }

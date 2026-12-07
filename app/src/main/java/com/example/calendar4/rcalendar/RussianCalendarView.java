@@ -3,6 +3,7 @@ package com.example.calendar4.rcalendar;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -209,8 +210,14 @@ public class RussianCalendarView extends ConstraintLayout {
     }
 
     public void setHolidays(Map<String, String> holidaysByType) {
+        // Если метод вызван не из главного UI-потока — перебрасываем его в UI-поток
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            post(() -> setHolidays(holidaysByType));
+            return;
+        }
+
         this.holidaysByType = holidaysByType != null ? holidaysByType : new LinkedHashMap<>();
-        // Вместо этого обновляем адаптер, чтобы сетка календаря перерисовала праздники
+        // Обновляем адаптер уже безопасно в главном потоке
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
@@ -553,6 +560,28 @@ public class RussianCalendarView extends ConstraintLayout {
                 boolean isShortDay = holidayRecord.TYPE_SHORTDAY.equals(dayType);
                 boolean isWorkday = holidayRecord.TYPE_WORKDAY.equals(dayType);
 
+                // Сб/Вс считаются выходными, только если производственный календарь не сделал их рабочими или сокращёнными
+                boolean isEffectiveWeekend = isWeekend && !isWorkday && !isShortDay;
+
+                // Set background and text color
+                if (isShortDay) {
+                    textView.setBackgroundResource(R.drawable.short_date_bg); // Pink frame + corner
+                    textView.setTextColor(Color.RED);
+                } else if (isHoliday || isEffectiveWeekend) {
+                    textView.setBackgroundColor(Color.parseColor("#FFCDD2")); // Light red for weekends/holidays
+                    textView.setTextColor(Color.RED);
+                } else {
+                    // Обычные рабочие дни + рабочие субботы по переносу (isWorkday)
+                    textView.setBackgroundColor(Color.TRANSPARENT);
+                    textView.setTextColor(Color.WHITE);
+                }
+
+                /*// Check holiday type from production calendar
+                String dayType = holidaysByType != null ? holidaysByType.get(dateStr) : null;
+                boolean isHoliday = holidayRecord.TYPE_HOLIDAY.equals(dayType);
+                boolean isShortDay = holidayRecord.TYPE_SHORTDAY.equals(dayType);
+                boolean isWorkday = holidayRecord.TYPE_WORKDAY.equals(dayType);
+
                 // Set background and text color
                 if (isHoliday || isWeekend) {
                     textView.setBackgroundColor(Color.parseColor("#FFCDD2")); // Light red for weekends/holidays
@@ -563,7 +592,7 @@ public class RussianCalendarView extends ConstraintLayout {
                 } else {
                     textView.setBackgroundColor(Color.TRANSPARENT); // Transparent for working days
                     textView.setTextColor(Color.WHITE); // White text for working days
-                }
+                }*/
 
                 // Highlight current day with blue text (takes priority)
                 String currentDateStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(currentDate);

@@ -1,7 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/short_date_frame" />
-    <item
-        android:drawable="@drawable/short_date_corner"
-        android:gravity="bottom|right" />
+<!-- 1. Внешняя рамка -->
+<item>
+    <shape android:shape="rectangle">
+        <solid android:color="@android:color/transparent" />
+        <stroke
+            android:width="2dp"
+            android:color="#FFCDD2" />
+        <corners android:radius="4dp" />
+    </shape>
+</item>
+
+<!-- 2. Треугольник в правом нижнем углу -->
+<item android:gravity="bottom|right">
+    <vector
+        android:width="10dp"
+        android:height="10dp"
+        android:viewportWidth="10"
+        android:viewportHeight="10">
+        <!-- Координаты: правый верх (10,0) -> правый низ (10,10) -> левый низ (0,10) -->
+        <path
+            android:fillColor="#FFCDD2"
+            android:pathData="M10,0 L10,10 L0,10 Z" />
+    </vector>
+</item>
 </layer-list>

@@ -210,28 +210,21 @@ public class RussianHolidaysFetcher {
             char ch = data.charAt(i);
             cal.set(Calendar.DAY_OF_YEAR, i + 1);
             int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-            boolean isSat = (dayOfWeek == Calendar.SATURDAY);
-            boolean isSun = (dayOfWeek == Calendar.SUNDAY);
-            boolean isWeekday = !isSat && !isSun;
-
+            boolean isWeekEnd = (dayOfWeek == Calendar.SATURDAY) || (dayOfWeek == Calendar.SUNDAY);
             String dateStr = String.format("%04d-%02d-%02d",
                     cal.get(Calendar.YEAR),
                     cal.get(Calendar.MONTH) + 1,
                     cal.get(Calendar.DAY_OF_MONTH));
 
             switch (ch) {
-                case '1':
-                    if (isWeekday) {
-                        result.put(dateStr, holidayRecord.TYPE_HOLIDAY);
-                    }
+                case '1':   //Выходной
+                    if (!isWeekEnd) result.put(dateStr, holidayRecord.TYPE_HOLIDAY);
                     break;
-                case '2':
+                case '2':   //Сокращенный
                     result.put(dateStr, holidayRecord.TYPE_SHORTDAY);
                     break;
-                case '0':
-                    if (isSat) {
-                        result.put(dateStr, holidayRecord.TYPE_WORKDAY);
-                    }
+                case '0':   //Рабочий
+                    if (isWeekEnd) result.put(dateStr, holidayRecord.TYPE_WORKDAY);
                     break;
             }
         }
@@ -254,31 +247,31 @@ public class RussianHolidaysFetcher {
                 String typeStr = obj.optString("type", "");
                 String type;
                 switch (typeStr) {
+                    case "0":
+                        type = holidayRecord.TYPE_WORKDAY;
+                        break;
                     case "1":
                         type = holidayRecord.TYPE_HOLIDAY;
                         break;
                     case "2":
                         type = holidayRecord.TYPE_SHORTDAY;
                         break;
-                    case "4":
+                    case "4":   //то же самое, что и 0 перенос от сюда выходного
                         type = holidayRecord.TYPE_WORKDAY;
                         break;
                     default:
                         continue;
                 }
-                // Праздники, попавшие на субботу/воскресенье, пропускаем (не производственный календарь)
-                if (holidayRecord.TYPE_HOLIDAY.equals(type)) {
-                    try {
-                        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
-                        java.util.Date d = sdf.parse(date);
-                        java.util.Calendar c = java.util.Calendar.getInstance();
-                        c.setTime(d);
-                        int dow = c.get(java.util.Calendar.DAY_OF_WEEK);
-                        if (dow == java.util.Calendar.SATURDAY || dow == java.util.Calendar.SUNDAY) {
-                            continue;
-                        }
-                    } catch (Exception ignored) { }
-                }
+                try {
+                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault());
+                    java.util.Date d = sdf.parse(date);
+                    java.util.Calendar c = java.util.Calendar.getInstance();
+                    c.setTime(d);
+                    int dayOfWeek = c.get(java.util.Calendar.DAY_OF_WEEK);
+                    boolean isWeekEnd = (dayOfWeek == Calendar.SATURDAY) || (dayOfWeek == Calendar.SUNDAY);
+                    if(isWeekEnd && type == holidayRecord.TYPE_HOLIDAY) continue; // Праздники, попавшие на сб/вс
+                    if(!isWeekEnd && type == holidayRecord.TYPE_WORKDAY) continue; // Рабочие, попавшие на пн/пт
+                } catch (Exception ignored) { }
                 result.put(date, type);
             }
         } catch (Exception e) {

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Чебур -->
+    <!-- Полукруглый корпус чебурека (верхняя дуга и нижний край) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E65100"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M2.5,15.5 C2.5,8.5 7.2,5.5 12,5.5 C16.8,5.5 21.5,8.5 21.5,15.5 Z" />
+
+    <!-- Фигурный защеплённый край теста (волнистая кромка вдоль дуги) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E65100"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.2,14.2 Q5.2,11.2 6.8,10.5 Q8.2,8.2 10.2,8.0 Q12,6.8 13.8,8.0 Q15.8,8.2 17.2,10.5 Q18.8,11.2 19.8,14.2" />
+ </vector>
