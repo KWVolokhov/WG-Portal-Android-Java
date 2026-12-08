@@ -536,6 +536,14 @@
             android:inputType="text"
             android:layout_gravity="center_vertical" />
     </LinearLayout>
+    <!-- Task 201: кнопка очистки таблицы в локальной БД -->
+    <Button
+        android:id="@+id/btnClearTable"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        android:text="Очистить в БД таблицу..." />
 
         </LinearLayout>
     </ScrollView>

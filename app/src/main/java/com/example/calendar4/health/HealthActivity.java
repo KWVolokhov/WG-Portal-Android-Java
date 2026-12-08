@@ -234,7 +234,7 @@ public class HealthActivity extends BaseScreenActivity {
                     healthPlanRecord record = HealthOperations.buildRecordFromLivetype(
                             typeRecord,
                             ManageSQLDatabase.AuthorID, ManageSQLDatabase.AuthorName,
-                            new Date(), day);
+                            day, day);
                     Intent intent = new Intent(HealthActivity.this, HealthEditActivity.class);
                     intent.putExtra("activeDate", day);
                     intent.putExtra("healthForm", typeRecord.Form != null ? typeRecord.Form : "HealthEat");

@@ -60,6 +60,7 @@ public class LivetypeEditActivity extends BaseScreenActivity {
     private static final String[] ICON_CANDIDATES = {
             "ic_pedometer", "ic_burger", "ic_coffee", "ic_stress", "ic_joy",
             "ic_americano", "ic_latte", "ic_container400",
+            "ic_cheburek", "ic_kw_water",
             "ic_person_contact", "ic_person_contact_child", "ic_person_contact_senior",
             "ic_type_project", "ic_type_task", "ic_type_request", "ic_type_note",
             "ic_ok_green", "ic_cancel_gray"

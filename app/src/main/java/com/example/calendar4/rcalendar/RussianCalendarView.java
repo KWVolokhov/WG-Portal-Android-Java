@@ -2,6 +2,8 @@ package com.example.calendar4.rcalendar;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Looper;
 import android.util.AttributeSet;
@@ -606,13 +608,18 @@ public class RussianCalendarView extends ConstraintLayout {
                 if (dateStr.equals(activeDateStr)) {
                     // Draw a custom border/frame around the active date
                     if (isShortDay) {
-                        textView.setBackgroundResource(R.drawable.short_date_bg);
+                        // Layer blue active frame on top of pink short-day background
+                        Drawable[] layers = new Drawable[2];
+                        layers[0] = context.getResources().getDrawable(R.drawable.short_date_bg);
+                        layers[1] = context.getResources().getDrawable(R.drawable.active_date_frame);
+                        LayerDrawable layerDrawable = new LayerDrawable(layers);
+                        textView.setBackground(layerDrawable);
                     } else {
                         textView.setBackgroundResource(R.drawable.active_date_frame);
                     }
                     // Ensure text color is preserved
                     if (!dateStr.equals(currentDateStr)) {
-                        if (isHoliday || isWeekend || isShortDay) {
+                        if (isHoliday || isEffectiveWeekend || isShortDay) {
                             textView.setTextColor(Color.RED);
                         } else {
                             textView.setTextColor(Color.WHITE);

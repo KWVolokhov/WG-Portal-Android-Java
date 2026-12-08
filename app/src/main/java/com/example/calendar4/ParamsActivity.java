@@ -2,6 +2,7 @@ package com.example.calendar4;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -63,9 +64,17 @@ public class ParamsActivity extends BaseScreenActivity {
     private ImageButton btnCancel;
     private Button btnSync;                // Task 143: запуск синхронизации с сервером
     private Button btnUpdateCalendar;      // Task 196: обновление производственного календаря
+    private Button btnClearTable;          // Task 201: очистка таблицы в локальной БД
 
     private ManageSQLDatabase owerDb;
     private CalParamRecord currentRecord;
+
+    // Список таблиц SQLite для очистки (статически из ConstantsSQLDb.java)
+    private static final String[] DB_TABLES = {
+            "CALPLAN", "HISTORY", "NOTEPLAN", "HEALTHPLAN",
+            "LIVETYPE", "CLASSIFICATOR", "CALPARAM", "HOLIDAYS",
+            "CONTACTS", "SMSCALPLAN"
+    };
 
     // Contacts for the "Ведущий" picker (display text and identifier)
     private final ArrayList<String> contactLabels = new ArrayList<>();
@@ -102,6 +111,7 @@ public class ParamsActivity extends BaseScreenActivity {
         btnCancel = findViewById(R.id.btnCancel);
         btnSync = findViewById(R.id.btnSync);
         btnUpdateCalendar = findViewById(R.id.btnUpdateCalendar);
+        btnClearTable = findViewById(R.id.btnClearTable);
 
         // Initialize database and load current parameters
         // owerDb = new ManageSQLDatabase(this);
@@ -221,6 +231,14 @@ public class ParamsActivity extends BaseScreenActivity {
             @Override
             public void onClick(View v) {
                 showUpdateCalendarDialog();
+            }
+        });
+
+        // Task 201: кнопка «Очистить в БД таблицу...» — выбор таблицы и подтверждение удаления всех данных
+        btnClearTable.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showClearTableDialog();
             }
         });
     }
@@ -452,6 +470,53 @@ public class ParamsActivity extends BaseScreenActivity {
             return Integer.parseInt(edit.getText().toString().trim());
         } catch (Exception e) {
             return defaultValue;
+        }
+    }
+
+    // Task 201: диалог выбора таблицы SQLite для очистки
+    private void showClearTableDialog() {
+        if (DB_TABLES == null || DB_TABLES.length == 0) return;
+        int checkedItem = 0;
+        new AlertDialog.Builder(this)
+                .setTitle("Выберите таблицу для очистки")
+                .setSingleChoiceItems(DB_TABLES, checkedItem, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                        String tableName = DB_TABLES[which];
+                        showClearTableConfirmDialog(tableName);
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    // Task 201: диалог подтверждения удаления всех данных из выбранной таблицы
+    private void showClearTableConfirmDialog(final String tableName) {
+        new AlertDialog.Builder(this)
+                .setTitle("Подтверждение удаления")
+                .setMessage("Удалить все данные из таблицы " + tableName + " ?")
+                .setPositiveButton("Да", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        clearTable(tableName);
+                    }
+                })
+                .setNegativeButton("Нет", null)
+                .show();
+    }
+
+    // Task 201: физическое удаление всех данных из указанной таблицы SQLite
+    private void clearTable(String tableName) {
+        if (tableName == null || tableName.isEmpty() || owerDb == null) return;
+        try {
+            owerDb.getWritableDatabase().execSQL("DELETE FROM " + tableName);
+            Toast.makeText(ParamsActivity.this,
+                    "Все данные из таблицы " + tableName + " удалены", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(ParamsActivity.this,
+                    "Ошибка очистки таблицы " + tableName + ": " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
         }
     }
 }
