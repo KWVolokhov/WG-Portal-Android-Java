@@ -223,15 +223,8 @@ public class ContactsSQLManage {
         fillAuthorFromParams(record);
         ContentValues values = new ContentValues();
         fillContactValues(values, record);
-        boolean updated = false;
-        if (record.id != null) {
-            int rowsAffected = db.update("CONTACTS", values, "id=?",
-                    new String[]{String.valueOf(record.id)});
-            if (rowsAffected == 0) db.insert("CONTACTS", null, values);
-            else updated = true;
-        } else {
-            db.insert("CONTACTS", null, values);
-        }
+        boolean updated = record.id != null;
+        TrackSQLManage.saveAndTrackDiff(db, "CONTACTS", "id", String.valueOf(record.id), values);
         addHistory(updated ? "Изменение" : "Добавление", record, null);
     }
 

@@ -253,4 +253,13 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
             "Status TEXT, " +                                  //Label: Статус (New/Read) из стандартного СМС
             "DateReceived DATE " +                             //Label: Дата получения/отправки
             ")";
+			
+	public static final String CREATE_TABLE_SYNC_QUEUE = "CREATE TABLE SYNC_QUEUE (" +
+			"id INTEGER PRIMARY KEY AUTOINCREMENT, " +			// Уникальный номер
+			"created_at INTEGER NOT NULL, " +					// Дата время изменения
+			"table_name TEXT NOT NULL, " +						// Имя таблицы
+			"record_id TEXT NOT NULL, " +						// Номер исправляемой записи
+			"operation TEXT NOT NULL, " + 						// 'INSERT', 'UPDATE', 'DELETE'
+			"delta_json TEXT " +          						// Готовый JSON только с измененными полями
+	)";
 }

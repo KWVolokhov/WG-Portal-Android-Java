@@ -202,16 +202,15 @@ public class HealthSQLManage {
         putInt(values, "Kallory", record.Kallory);
         SQLNullHelper.putText(values, "Icon", record.Icon);
 
-        if (record.id != null) {
-            int rows = db.update(TABLE_HEALTHPLAN, values, "id=?",
-                    new String[]{String.valueOf(record.id)});
-            if (rows == 0) {
-                long newId = db.insert(TABLE_HEALTHPLAN, null, values);
-                if (newId > 0) record.id = (int) newId;
+        TrackSQLManage.saveAndTrackDiff(db, TABLE_HEALTHPLAN, "id", String.valueOf(record.id), values);
+
+        if (record.id == null) {
+            // Если новая запись — узнаём присвоенный id
+            Cursor idCursor = db.query(TABLE_HEALTHPLAN, new String[]{"id"}, "UNID=?", new String[]{record.UNID}, null, null, null);
+            if (idCursor.moveToFirst()) {
+                record.id = idCursor.getInt(0);
             }
-        } else {
-            long newId = db.insert(TABLE_HEALTHPLAN, null, values);
-            if (newId > 0) record.id = (int) newId;
+            idCursor.close();
         }
     }
 

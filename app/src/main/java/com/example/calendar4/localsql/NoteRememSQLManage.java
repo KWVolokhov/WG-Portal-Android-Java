@@ -77,15 +77,7 @@ public class NoteRememSQLManage {
         SQLNullHelper.putText(values, "KeyWords", record.KeyWords);
         SQLNullHelper.putText(values, "Revisions", record.Revisions);
 
-        if (record.id != null) {
-            int rows = db.update(TABLE_NOTEPLAN, values, "id=?",
-                    new String[]{String.valueOf(record.id)});
-            if (rows == 0) {
-                db.insert(TABLE_NOTEPLAN, null, values);
-            }
-        } else {
-            db.insert(TABLE_NOTEPLAN, null, values);
-        }
+        TrackSQLManage.saveAndTrackDiff(db, TABLE_NOTEPLAN, "id", String.valueOf(record.id), values);
     }
 
     /** Get a single Note/Remember record by id, or null when absent. */

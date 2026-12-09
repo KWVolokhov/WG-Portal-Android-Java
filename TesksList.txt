@@ -662,9 +662,7 @@ HealthActivity                      (Список HEALTHPLAN за день, Heal
  - API_HTMLWEB_LIST учесть что вовращается JSON, вид указан в комментарии RussianHolidaysFetcher под private static final String API_HTMLWEB_LIST
  - коментарий этот под private static final String API_HTMLWEB_LIST вообще не трогать! если нужно сделай свой новый
 --сделал через опу пофиксили, но не доконца
-=============== DONE =========================
-=============== Todo =========================
-===============^Engineer Check & Fix AI done============
+
 198) при добавлении на экране HealthActivity по кнопке btnNew добавляет запись датированную сегодня, а надо чтоб добавлял запись датированную дата из шапки HealthActivity 
 		day = (Date) getIntent().getSerializableExtra("healthDate");
         if (day == null) day = new Date();
@@ -683,6 +681,14 @@ WG-Portal-Android-Java\app\src\main\res\drawable
 
 201) На экране уже есть кнопка "Обновить календарь" - оставить ее как есть, а в самом низу экрана под Локальное хранилище\База данных завести новую аналогичную "Очистить в БД таблицу..." по этой кнопке нужно сначала выбрать SQLite таблицу или отмена. При выборе таблицы сначала подтверждение удаления "Удалить все данные из таблицы ... ?", если да то все данные из локальной таблицы должны быть физически удалены.
 Список таблиц можно статически определить по файлу WG-Portal-Android-Java\app\src\main\java\com\example\calendar4\localsql\ConstantsSQLDb.java
+=============== DONE =========================
+=============== Todo =========================
+===============^Engineer Check & Fix AI done============
+202) класс TrackSQLManage обогатить связью с проектом и Import-ами
+При сохранении записей в таблицах 
+"CALPLAN", "HISTORY", "NOTEPLAN", "HEALTHPLAN", "LIVETYPE", "CONTACTS", "SMSCALPLAN"
+наладить через класс TrackSQLManage хранение изменений в SYNC_QUEUE, которой есть константа создания в ConstantsSQLDb public static final String CREATE_TABLE_SYNC_QUEUE, но вызова надо при делать
+
 ===============^Engineer Check & Fix AI fail============
  
 250) Начнем формировать ядро хранения на сервере, в качестве баз LN, 2-е базы одна чисто с кодом приема передачи, другая хранилище, стартуем со справочника Контакты, Справочника Типы жизнедеятельности

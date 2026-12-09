@@ -44,6 +44,7 @@
 - Номер сессии: `SynchroCal.getSession()` (static, в памяти процесса; НЕ реализовано: персистентное хранение).
 - Метка последней синхронизации: колонка `CALPARAM.SyncTime` (миграция DATABASE_VERSION 10→11, `upgradeToV11` + safety-net); после успешного обмена обновляется ТОЛЬКО она: `ManageSQLDatabase.updateCalParamSyncTime(id, время)` → `CalParamSQLManage.updateSyncTime`.
 - Обработка ошибок: HTTP 401 — «Сервер отклонил имя/пароль»; прочие HTTP-коды и не-JSON ответ — ошибка; результат (успех/ошибка, сессия) через `SynchroCal.SynchroListener` → Toast в `ParamsActivity`.
+- **TrackSQLManage**: при каждом upsert в CALPLAN/HISTORY/NOTEPLAN/HEALTHPLAN/LIVETYPE/CONTACTS/SMSCALPLAN записывается дельта в таблицу SYNC_QUEUE (таблица `CREATE_TABLE_SYNC_QUEUE` из ConstantsSQLDb). Операции INSERT/UPDATE фиксируются с `table_name`, `record_id`, `operation`, `delta_json`. ID-поле не отслеживается при UPDATE. Если реальных изменений нет — запись в очередь не добавляется. Это инфраструктурная подготовка к дельта-выгрузке по `LastUpdatedDate` для следующих шагов синхронизации.
 - Прочие таблицы (CALPLAN, HISTORY, NOTEPLAN, HEALTHPLAN, CONTACTS, SMSCALPLAN, LIVETYPE) — НЕ реализовано (следующие шаги: дельта-выгрузка по `LastUpdatedDate`, приём чужих изменений, конфликты last-write-wins).
 
 ### 2.2. Протоколы обмена по сущностям (Task 186)

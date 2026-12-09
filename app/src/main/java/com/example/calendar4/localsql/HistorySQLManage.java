@@ -71,15 +71,7 @@ public class HistorySQLManage {
         if (record.StartDate != null) values.put("StartDate", fmt(record.StartDate));
         SQLNullHelper.putText(values, "Revisions", record.Revisions);
 
-        if (record.id != null) {
-            int rows = db.update(TABLE_HISTORY, values, "id=?",
-                    new String[]{String.valueOf(record.id)});
-            if (rows == 0) {
-                db.insert(TABLE_HISTORY, null, values);
-            }
-        } else {
-            db.insert(TABLE_HISTORY, null, values);
-        }
+        TrackSQLManage.saveAndTrackDiff(db, TABLE_HISTORY, "id", String.valueOf(record.id), values);
     }
 
     /** Delete a History record by its id. */

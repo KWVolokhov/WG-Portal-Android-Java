@@ -16,7 +16,7 @@ import com.example.calendar4.records.livetypeRecord;
 /**
  * CRUD for the LIVETYPE table (Types of Life Activity reference book).
  * Same organ/state Number fields as HEALTHPLAN (Head...Skin), plus Name, Category,
- * AuthorID/AuthorName (auto-filled from "Ведущий" in CALPARAM) and DateCreated.
+ * AuthorID/AuthorName (auto-filled from "Р’РµРґСѓС‰РёР№" in CALPARAM) and DateCreated.
  *
  * NOTE: reuses the existing database connection - receives a SQLiteDatabase
  * (from ManageSQLDatabase) in the constructor and does NOT open its own connection.
@@ -32,7 +32,7 @@ public class LivetypeSQLManage {
         this.db = db;
     }
 
-    // Fill-in author from "Ведущий" (CALPARAM) when the record has no author
+    // Fill-in author from "Р’РµРґСѓС‰РёР№" (CALPARAM) when the record has no author
     private void fillAuthorFromParams(livetypeRecord record) {
 
         if (record == null) return;
@@ -59,7 +59,7 @@ public class LivetypeSQLManage {
         SQLNullHelper.putText(values, "Name", record.Name);
         SQLNullHelper.putText(values, "Category", record.Category);
         SQLNullHelper.putText(values, "Icon", record.Icon);
-        // Task 40: Form - ID-поле для Category, хранится в своей колонке Form
+        // Task 40: Form - ID-РїРѕР»Рµ РґР»СЏ Category, С…СЂР°РЅРёС‚СЃСЏ РІ СЃРІРѕРµР№ РєРѕР»РѕРЅРєРµ Form
         SQLNullHelper.putText(values, "Form", record.Form);
         fillAuthorFromParams(record);
         SQLNullHelper.putText(values, "AuthorID", record.AuthorID);
@@ -93,20 +93,21 @@ public class LivetypeSQLManage {
 
         putInt(values, "Skin", record.Skin);
 
-        // Task 41/42: новые числовые поля LIVETYPE
+        // Task 41/42: РЅРѕРІС‹Рµ С‡РёСЃР»РѕРІС‹Рµ РїРѕР»СЏ LIVETYPE
         putInt(values, "Steps", record.Steps);
         putDouble(values, "FoodWeight", record.FoodWeight);
         putDouble(values, "DrinkValue", record.DrinkValue);
         putInt(values, "Kallory", record.Kallory);
         putInt(values, "StepCounter", record.StepCounter);
 
-        if (record.id != null) {
-            int rows = db.update(TABLE_LIVETYPE, values, "id=?", new String[]{String.valueOf(record.id)});
-            if (rows == 0) {
-                db.insert(TABLE_LIVETYPE, null, values);
+        TrackSQLManage.saveAndTrackDiff(db, TABLE_LIVETYPE, "id", String.valueOf(record.id), values);
+
+        if (record.id == null) {
+            Cursor idCursor = db.query(TABLE_LIVETYPE, new String[]{"id"}, "UNID=?", new String[]{record.UNID}, null, null, null);
+            if (idCursor.moveToFirst()) {
+                record.id = idCursor.getInt(0);
             }
-        } else {
-            db.insert(TABLE_LIVETYPE, null, values);
+            idCursor.close();
         }
     }
 
@@ -184,8 +185,8 @@ public class LivetypeSQLManage {
         record.Name = getString(cursor, "Name");
         record.Category = getString(cursor, "Category");
         record.Icon = getString(cursor, "Icon");
-        // Task 40: Form хранится в своей колонке; если у старых записей его нет,
-        // Form выводится из Category (Form - ID-поле для Category).
+        // Task 40: Form С…СЂР°РЅРёС‚СЃСЏ РІ СЃРІРѕРµР№ РєРѕР»РѕРЅРєРµ; РµСЃР»Рё Сѓ СЃС‚Р°СЂС‹С… Р·Р°РїРёСЃРµР№ РµРіРѕ РЅРµС‚,
+        // Form РІС‹РІРѕРґРёС‚СЃСЏ РёР· Category (Form - ID-РїРѕР»Рµ РґР»СЏ Category).
         record.Form = getString(cursor, "Form");
         if (record.Form == null || record.Form.isEmpty()) {
             record.Form = livetypeRecord.formForCategory(record.Category);
@@ -220,7 +221,7 @@ public class LivetypeSQLManage {
         record.Nervous = getInt(cursor, "Nervous");
         record.Morality = getInt(cursor, "Morality");
         record.Skin = getInt(cursor, "Skin");
-        // Task 41/42: новые числовые поля LIVETYPE
+        // Task 41/42: РЅРѕРІС‹Рµ С‡РёСЃР»РѕРІС‹Рµ РїРѕР»СЏ LIVETYPE
         record.Steps = getInt(cursor, "Steps");
         record.FoodWeight = getDouble(cursor, "FoodWeight");
         record.DrinkValue = getDouble(cursor, "DrinkValue");
@@ -245,7 +246,7 @@ public class LivetypeSQLManage {
         values.put(column, value != null ? value : 0);
     }
 
-    // Task 149: FoodWeight/DrinkValue хранятся с дробной частью (REAL в SQLite).
+    // Task 149: FoodWeight/DrinkValue С…СЂР°РЅСЏС‚СЃСЏ СЃ РґСЂРѕР±РЅРѕР№ С‡Р°СЃС‚СЊСЋ (REAL РІ SQLite).
     private Double getDouble(Cursor cursor, String column) {
         int idx = cursor.getColumnIndex(column);
         if (idx >= 0 && !cursor.isNull(idx)) return cursor.getDouble(idx);

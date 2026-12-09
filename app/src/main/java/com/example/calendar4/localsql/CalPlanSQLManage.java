@@ -36,10 +36,7 @@ public class CalPlanSQLManage {
         if (record == null) return;
         ContentValues values = new ContentValues();
         fillCalPlanValues(values, record);
-        // Try to update first, if no rows affected then insert
-        int rowsAffected = db.update("CALPLAN", values, "id=?",
-                new String[]{String.valueOf(record.id)});
-        if (rowsAffected == 0) db.insert("CALPLAN", null, values);
+        TrackSQLManage.saveAndTrackDiff(db, TABLE_CALPLAN, "id", String.valueOf(record.id), values);
     }
 
     // Автозаполняемые и пользовательские поля записи CALPLAN

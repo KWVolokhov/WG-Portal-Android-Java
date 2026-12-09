@@ -124,13 +124,7 @@ public class SmsSQLManage {
         if (record.DateReceived == null) record.DateReceived = new Date();
         values.put("DateReceived", fmtDateTime().format(record.DateReceived));
 
-        if (record.id != null) {
-            int rows = db.update(TABLE_SMSCALPLAN, values, "id=?",
-                    new String[]{String.valueOf(record.id)});
-            if (rows == 0) db.insert(TABLE_SMSCALPLAN, null, values);
-        } else {
-            db.insert(TABLE_SMSCALPLAN, null, values);
-        }
+        TrackSQLManage.saveAndTrackDiff(db, TABLE_SMSCALPLAN, "id", String.valueOf(record.id), values);
     }
 
     public void deleteSms(Integer id) {

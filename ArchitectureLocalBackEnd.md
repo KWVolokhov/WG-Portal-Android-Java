@@ -50,6 +50,7 @@
 | `NoteRememSQLManage` | NOTEPLAN | `upsertNote`, `deleteNote`, `getNoteById`, `getNotesByDate` |
 | `HealthSQLManage` | HEALTHPLAN | upsert / delete / getById / выборка по дате (record = healthPlanRecord) |
 | `LivetypeSQLManage` | LIVETYPE | upsert / delete / getById / getByUNID / выборка `Name COLLATE NOCASE` |
+| `TrackSQLManage` | `SYNC_QUEUE` | `saveAndTrackDiff(db, tableName, idColumn, recordId, newValues)` — при каждом upsert в CALPLAN/HISTORY/NOTEPLAN/HEALTHPLAN/LIVETYPE/CONTACTS/SMSCALPLAN пишет дельту в SYNC_QUEUE (таблица CREATE_TABLE_SYNC_QUEUE из ConstantsSQLDb). ID-поле не отслеживается при UPDATE. Если изменений нет — запись в очередь не добавляется. |
 | `SmsSQLManage` | SMSCALPLAN | папки СМС: Все/Входящие (Incoming)/Исходящие (Outgoing)/Корзина (без FromID и ToID) |
 
 `ManageSQLDatabase.onCreate`: создаёт все таблицы (`ConstantsSQLDb.CREATE_TABLE_*`), заполняет `INSERT_CLASSIFICATOR`, предустановки LIVETYPE (id 1..9, UNID = Form + "_" + zero-padded ID, итого 32 символа HEX; Icon у предустановок пустой — подтягивается по умолчанию на основании Form), CALPARAM.
@@ -71,6 +72,7 @@
 
 | Класс | Роль |
 |---|---|
+| `TrackSQLManage` | Пишет дельту изменений в таблицу SYNC_QUEUE при upsert в CALPLAN/HISTORY/NOTEPLAN/HEALTHPLAN/LIVETYPE/CONTACTS/SMSCALPLAN (используется всеми *SQLManage менеджерами) |
 | `Pedometer` | Реальный шагомер, разрешение ACTIVITY_RECOGNITION (Android 10+); запись Steps в HEALTHPLAN |
 | `RussianHolidaysFetcher` | Загрузка производственного календаря по HTTP (`HttpURLConnection`) в таблицу HOLIDAYS; Task 144: с 1 сентября — текущий и следующий год (`fetchHolidaysForYears`, список лет `yearsToFetch()`). Task 197: разделено на 2 метода — `fetchIsdayoffYear(year, listener)` для API_ISDAYOFF_YEAR (обрабатывает ошибки «101», «199») и `fetchHtmlwebList(year, listener)` для API_HTMLWEB_LIST (JSONObject с ключами «0», «1», …, «limit», поле `type`: 1=HOLIDAY, 2=SHORTDAY, 4=WORKDAY); универсальный `fetchHolidaysForYear(year, listener)` пробует isdayoff.ru, при ошибке — htmlweb.ru. Возвращает `Map<yyyy-MM-dd, тип>` где тип = HOLIDAY/WORKDAY/SHORTDAY. Таймауты 30 с connect / 30 с read. |
 | `RussianHolidaysLoader` | Управляет производственным календарем: статический кэш `holidaysCache` (`Map<yyyy-MM-dd, тип>`), загрузка для любого года (`ensureYearLoaded`, `getHolidaysForYear`), гарантированная загрузка текущего года с одной повторной попыткой за запуск (`ensureCurrentYearLoaded`, Task 167), сохранение в БД через `HolidaysSQLManage` |
