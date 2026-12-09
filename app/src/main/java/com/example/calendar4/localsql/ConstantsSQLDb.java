@@ -261,5 +261,5 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
 			"record_id TEXT NOT NULL, " +						// Номер исправляемой записи
 			"operation TEXT NOT NULL, " + 						// 'INSERT', 'UPDATE', 'DELETE'
 			"delta_json TEXT " +          						// Готовый JSON только с измененными полями
-	)";
+	        ")";
 }
