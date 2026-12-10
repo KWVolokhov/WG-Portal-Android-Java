@@ -27,6 +27,7 @@ import java.util.Locale;
 import com.example.calendar4.BaseScreenActivity;
 import com.example.calendar4.MessageListItem;
 import com.example.calendar4.StatusIconFactory;
+import com.example.calendar4.localsql.HistorySQLManage;
 import com.example.calendar4.records.CalParamRecord;
 import com.example.calendar4.InfoFieldView;
 import com.example.calendar4.InputCalPlanActivity;

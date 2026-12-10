@@ -21,13 +21,16 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import com.example.calendar4.localsql.HistorySQLManage;
 import com.example.calendar4.localsql.ManageSQLDatabase;
 import com.example.calendar4.records.CalParamRecord;
 import com.example.calendar4.records.SyncQueueRecord;
 import com.example.calendar4.localsql.LivetypeSQLManage;
+import com.example.calendar4.records.calPlanRecord;
 import com.example.calendar4.records.livetypeRecord;
 import com.example.calendar4.records.ContactRecord;
 import com.example.calendar4.rcalendar.RussianHolidaysFetcher;
@@ -567,13 +570,13 @@ public class ParamsActivity extends BaseScreenActivity {
                     Toast.LENGTH_LONG).show();
         }
     }
-}
 
-// Task 204: метод обновления текста на кнопке синхронизации
-private void updateSyncButtonText() {
-    if (owerDb == null) return;
-    int syncQueueSize = owerDb.getSyncQueueRecords().size();
-    String buttonText = "Синхронизация" + "\n" + "Накоплено изменений - " + syncQueueSize;
-    btnSync.setText(buttonText);
-}
+
+    // Task 204: метод обновления текста на кнопке синхронизации
+    private void updateSyncButtonText() {
+        if (owerDb == null) return;
+        int syncQueueSize = owerDb.getSyncQueueRecords().size();
+        String buttonText = "Синхронизация" + "\n" + "Накоплено изменений - " + syncQueueSize;
+        btnSync.setText(buttonText);
+    }
 }
