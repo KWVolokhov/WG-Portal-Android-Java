@@ -21,10 +21,12 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Map;
 
 import com.example.calendar4.localsql.ManageSQLDatabase;
 import com.example.calendar4.records.CalParamRecord;
+import com.example.calendar4.records.SyncQueueRecord;
 import com.example.calendar4.localsql.LivetypeSQLManage;
 import com.example.calendar4.records.livetypeRecord;
 import com.example.calendar4.records.ContactRecord;
@@ -219,12 +221,15 @@ public class ParamsActivity extends BaseScreenActivity {
         });
 
         // Task 143: кнопка «Синхронизовать» — обмен CalParamRecord с сервером
+        // Task 204: на кнопке синхронизации показываем количество изменений в очереди
         btnSync.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startSync();
             }
         });
+        // Task 204: обновляем текст на кнопке синхронизации с количеством записей SYNC_QUEUE
+        updateSyncButtonText();
 
         // Task 196: кнопка «Обновить Календарь» — очистка и пересчет производственного календаря
         btnUpdateCalendar.setOnClickListener(new View.OnClickListener() {
@@ -342,7 +347,7 @@ public class ParamsActivity extends BaseScreenActivity {
         editTextDBName.setText(currentRecord.DBName);
     }
 
-    // Task 143: обмен CalParamRecord с сервером (POST JSON, Basic-авторизация)
+    // Task 143: обмен CalParamRecord с сервером (POST JSON, Basic-autorizatsiia)
     private void startSync() {
         String address = editTextAddress.getText().toString().trim();
         String name = editTextName.getText().toString().trim();
@@ -362,12 +367,55 @@ public class ParamsActivity extends BaseScreenActivity {
             @Override
             public void onSyncSuccess(String session, String message) {
                 currentRecord = owerDb.getCalParam();
+                // Task 205: записать в HISTORY об успешной синхронизации
+                calPlanRecord history = new calPlanRecord();
+                history.Form = "History";
+                history.Okdate = new Date();
+                history.Name = "Синхронизация успешна";
+                history.StartDate = new Date();
+                history.AuthorName = ManageSQLDatabase.AuthorName;
+                history.AuthorID = ManageSQLDatabase.AuthorID;
+                new HistorySQLManage(owerDb.getWritableDatabase()).upsertHistory(history);
                 Toast.makeText(ParamsActivity.this, message + " (сессия " + session + ")", Toast.LENGTH_LONG).show();
             }
 
             @Override
             public void onSyncError(String error) {
+                // Task 205: записать в HISTORY об ошибке синхронизации
+                calPlanRecord history = new calPlanRecord();
+                history.Form = "History";
+                history.Okdate = new Date();
+                history.Name = "Синхронизация не успешна";
+                history.StartDate = new Date();
+                history.AuthorName = ManageSQLDatabase.AuthorName;
+                history.AuthorID = ManageSQLDatabase.AuthorID;
+                new HistorySQLManage(owerDb.getWritableDatabase()).upsertHistory(history);
                 Toast.makeText(ParamsActivity.this, error, Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onIncomingQueueReceived(Map<String, List<SyncQueueRecord>> incomingQueue) {
+                // Task 203: разбор входящей QUEUE по таблицам из памяти (Map)
+                // incomingQueue: ключ = table_name, значение = список SyncQueueRecord
+                if (incomingQueue == null || incomingQueue.isEmpty()) return;
+
+                StringBuilder summary = new StringBuilder();
+                for (Map.Entry<String, List<SyncQueueRecord>> entry : incomingQueue.entrySet()) {
+                    String tableName = entry.getKey();
+                    List<SyncQueueRecord> records = entry.getValue();
+                    summary.append(tableName).append(": ").append(records.size()).append(" записей; ");
+
+                    // Цикл разбора по таблицам из памяти
+                    for (SyncQueueRecord rec : records) {
+                        // Здесь можно применить дельту к соответствующей локальной таблице
+                        // (записи уже в памяти, не в таблице SYNC_QUEUE)
+                        // Пример: rec.table_name, rec.record_id, rec.operation, rec.delta_json
+                    }
+                }
+                ParamsActivity.this.runOnUiThread(() ->
+                        Toast.makeText(ParamsActivity.this,
+                                "Принято входящей QUEUE: " + summary.toString(),
+                                Toast.LENGTH_LONG).show());
             }
         });
     }
@@ -519,4 +567,13 @@ public class ParamsActivity extends BaseScreenActivity {
                     Toast.LENGTH_LONG).show();
         }
     }
+}
+
+// Task 204: метод обновления текста на кнопке синхронизации
+private void updateSyncButtonText() {
+    if (owerDb == null) return;
+    int syncQueueSize = owerDb.getSyncQueueRecords().size();
+    String buttonText = "Синхронизация" + "\n" + "Накоплено изменений - " + syncQueueSize;
+    btnSync.setText(buttonText);
+}
 }

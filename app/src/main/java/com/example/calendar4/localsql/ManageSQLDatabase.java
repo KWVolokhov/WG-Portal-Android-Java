@@ -15,6 +15,7 @@ import java.util.Map;
 import com.example.calendar4.msg.SmsDefaultsSeeder;
 import com.example.calendar4.records.CalParamRecord;
 import com.example.calendar4.records.ContactRecord;
+import com.example.calendar4.records.SyncQueueRecord;
 import com.example.calendar4.records.calPlanRecord;
 import com.example.calendar4.records.holidayRecord;
 
@@ -591,5 +592,58 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
     /** Удаление производственного календаря страны за указанный год. */
     public void deleteHolidays(String countryCode, int year) {
         new HolidaysSQLManage(getWritableDatabase()).deleteHolidays(countryCode, year);
+    }
+
+    // ===================== Фасад SYNC_QUEUE =====================
+
+    /**
+     * Task 203: получить все записи таблицы SYNC_QUEUE, отсортированные по created_at
+     * от более ранней даты к более поздней (ASC).
+     */
+    public java.util.List<SyncQueueRecord> getSyncQueueRecords() {
+        java.util.List<SyncQueueRecord> list = new java.util.ArrayList<>();
+        android.database.Cursor cursor = null;
+        try {
+            cursor = getReadableDatabase().query(
+                    "sync_queue",
+                    new String[]{"id", "created_at", "table_name", "record_id", "operation", "delta_json"},
+                    null, null, null, null, "created_at ASC");
+            if (cursor != null && cursor.moveToFirst()) {
+                do {
+                    SyncQueueRecord rec = new SyncQueueRecord();
+                    int idxId = cursor.getColumnIndex("id");
+                    rec.id = idxId >= 0 && !cursor.isNull(idxId) ? cursor.getInt(idxId) : null;
+                    int idxCa = cursor.getColumnIndex("created_at");
+                    rec.created_at = idxCa >= 0 && !cursor.isNull(idxCa) ? cursor.getLong(idxCa) : null;
+                    int idxTn = cursor.getColumnIndex("table_name");
+                    rec.table_name = idxTn >= 0 && !cursor.isNull(idxTn) ? cursor.getString(idxTn) : null;
+                    int idxRi = cursor.getColumnIndex("record_id");
+                    rec.record_id = idxRi >= 0 && !cursor.isNull(idxRi) ? cursor.getString(idxRi) : null;
+                    int idxOp = cursor.getColumnIndex("operation");
+                    rec.operation = idxOp >= 0 && !cursor.isNull(idxOp) ? cursor.getString(idxOp) : null;
+                    int idxDj = cursor.getColumnIndex("delta_json");
+                    rec.delta_json = idxDj >= 0 && !cursor.isNull(idxDj) ? cursor.getString(idxDj) : null;
+                    list.add(rec);
+                } while (cursor.moveToNext());
+            }
+        } catch (Exception e) {
+            // Non-fatal: пустая очередь при ошибке чтения
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return list;
+    }
+
+    /**
+     * Task 203: удалить записи SYNC_QUEUE по их локальным id после успешной выгрузки на сервер.
+     */
+    public void deleteSyncQueueRecords(java.util.List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return;
+        android.database.sqlite.SQLiteDatabase db = getWritableDatabase();
+        for (Integer id : ids) {
+            if (id != null) {
+                db.delete("sync_queue", "id=?", new String[]{String.valueOf(id)});
+            }
+        }
     }
 }

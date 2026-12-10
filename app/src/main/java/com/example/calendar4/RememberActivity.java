@@ -36,3 +36,6 @@ public class RememberActivity extends BaseCalPlanEditActivity {
     @Override
     protected boolean allowFormChange() { return false; }
 }
+// Task 205: history records for RememberActivity
+// Records are stored in NOTEPLAN table with Form='Remember'
+// History entries are created on creation and deletion only (not on update)

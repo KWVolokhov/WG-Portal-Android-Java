@@ -29,6 +29,7 @@
 | `HOLIDAYS` | Праздники/отклонения производственного календаря (CountryCode, HolidayDate, HolidayName, DayType; UNIQUE(CountryCode,HolidayDate)). DayType: HOLIDAY=нерабочий, WORKDAY=перенос(рабочий), SHORTDAY=сокращённый. Стандартные сб/вс не хранятся. | справочник | `ManageSQLDatabase` | `holidayRecord` | RussianCalendarView |
 | `CONTACTS` | Контакты | много | `ManageSQLDatabase` | `ContactRecord` | ContactsActivity, EditContactActivity |
 | `SMSCALPLAN` | СМС (Type=Incoming/Outgoing/Draft) | много | `SmsSQLManage` | `smsRecord` | SmsActivity, SmsChatActivity, SmsViewActivity |
+| `SYNC_QUEUE` | Очередь изменений для синхронизации (created_at, table_name, record_id, operation, delta_json) | много | `ManageSQLDatabase` (getSyncQueueRecords / deleteSyncQueueRecords) | `SyncQueueRecord` | ParamsActivity (через SynchroCal) |
 
 ## 2. Ключевые поля CALPARAM (1 запись)
 
@@ -41,7 +42,7 @@
 
 | Класс | Таблица | Основные методы |
 |---|---|---|
-| `ManageSQLDatabase` | Схема/миграции всех таблиц (DDL — только в `ConstantsSQLDb`) + фасад к пер-табличным менеджерам (Task 139) | singleton `getInstance`, `onCreate`/`onUpgrade` (+ safety-net колонок, Task 34), `upsertCalPlan` (маршрутизация по Form), `deleteCalPlanRecord`, `getDayRecords`, `getCalPlanHistory`, `execSelectArrMap`, `generateUNID32(String prefix)` (Task 185: UNID до 32 символов с опциональным префиксом); прежние методы CALPLAN/CALPARAM/CONTACTS/HOLIDAYS сохранены как делегаты |
+| `ManageSQLDatabase` | Схема/миграции всех таблиц (DDL — только в `ConstantsSQLDb`) + фасад к пер-табличным менеджерам (Task 139) | singleton `getInstance`, `onCreate`/`onUpgrade` (+ safety-net колонок, Task 34), `upsertCalPlan` (маршрутизация по Form), `deleteCalPlanRecord`, `getDayRecords`, `getCalPlanHistory`, `execSelectArrMap`, `generateUNID32(String prefix)` (Task 185: UNID до 32 символов с опциональным префиксом); прежние методы CALPLAN/CALPARAM/CONTACTS/HOLIDAYS сохранены как делегаты; **Task 203**: `getSyncQueueRecords()` (все записи SYNC_QUEUE, сортировка `created_at` ASC), `deleteSyncQueueRecords(List<Integer> ids)` (удаление отправленных записей после выгрузки) |
 | `CalPlanSQLManage` | CALPLAN (Project/Task/Request) | `upsert`, `delete`, `getByDate` (диапазон StartDate..EndDate, Task 38), `getByForm`, `getProjectsTasks` (Все/Рабочие), `getTasksByProject`, `getProjectsByRequestName` |
 | `CalParamSQLManage` | CALPARAM | `get` (умолчания Height/Weight/Age/AttachFolder/DBName, Tasks 54/100), `upsert`, `updateSyncTime` (Task 143: корректировка только поля SyncTime) |
 | `ContactsSQLManage` | CONTACTS | `getContactById`/`getContactByPhone`/`getContactBySurnameFirstName`, `upsertContact` (+ запись в HISTORY «Добавление/Изменение»), `deleteContact` (снимок в HISTORY), `getContacts` |

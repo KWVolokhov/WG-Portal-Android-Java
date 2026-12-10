@@ -77,7 +77,13 @@ public class NoteRememSQLManage {
         SQLNullHelper.putText(values, "KeyWords", record.KeyWords);
         SQLNullHelper.putText(values, "Revisions", record.Revisions);
 
+        // Task 205: добавить запись в HISTORY при создании Note/Remember (только создание, не обновление)
+        // record.id будет null для новых записей, а не-null для обновлений
+        boolean isNew = record.id == null;
         TrackSQLManage.saveAndTrackDiff(db, TABLE_NOTEPLAN, "id", String.valueOf(record.id), values);
+        if (isNew) {
+            addHistoryOnCreate(record);
+        }
     }
 
     /** Get a single Note/Remember record by id, or null when absent. */
@@ -170,6 +176,44 @@ public class NoteRememSQLManage {
 
     public void deleteNote(Integer id) {
         if (id == null) return;
+        // Task 205: добавить запись в HISTORY перед удалением (только удаление, не редактирование)
+        addHistoryOnDelete(id);
         db.delete(TABLE_NOTEPLAN, "id=?", new String[]{String.valueOf(id)});
+    }
+
+    // Task 205: добавить запись в HISTORY при создании Note/Remember (только создание, не обновление)
+    private void addHistoryOnCreate(calPlanRecord record) {
+        if (record == null || record.id != null) return; // только при создании (id == null)
+        calPlanRecord history = new calPlanRecord();
+        history.Form = "History";
+        history.Okdate = new Date();
+        String actionName;
+        if ("Note".equals(record.Form)) {
+            actionName = "Доб. Заметки:";
+        } else if ("Remember".equals(record.Form)) {
+            actionName = "Доб. Напоминания:";
+        } else {
+            actionName = "Доб. Записи:";
+        }
+        StringBuilder name = new StringBuilder(actionName);
+        if (record.Name != null) name.append(" ").append(record.Name);
+        history.Name = name.toString();
+        history.StartDate = new Date();
+        history.AuthorName = ManageSQLDatabase.AuthorName;
+        history.AuthorID = ManageSQLDatabase.AuthorID;
+        new HistorySQLManage(db).upsertHistory(history);
+    }
+
+    // Task 205: добавить запись в HISTORY при удалении Note/Remember
+    private void addHistoryOnDelete(Integer id) {
+        if (id == null) return;
+        calPlanRecord history = new calPlanRecord();
+        history.Form = "History";
+        history.Okdate = new Date();
+        history.Name = "Удал. Записи из NOTEPLAN";
+        history.StartDate = new Date();
+        history.AuthorName = ManageSQLDatabase.AuthorName;
+        history.AuthorID = ManageSQLDatabase.AuthorID;
+        new HistorySQLManage(db).upsertHistory(history);
     }
 }

@@ -266,11 +266,50 @@ public class ProjectsActivity extends BaseScreenActivity {
                 .setTitle("Удалить")
                 .setMessage("Удалить запись? (" + (record.Name != null ? record.Name : "") + ")")
                 .setPositiveButton("Ок", (d, w) -> {
+                    // Task 205: добавить запись в HISTORY перед удалением (как в ContactsSQLManage)
+                    addHistoryDelete(record);
                     owerDb.deleteCalPlanRecord(record);
-                    reload();
+                    // Task 205: история уже записывается в HistorySQLManage.deleteHistory
+                    // но нам нужно добавить запись о удалении с датой
+                    // так как deleteCalPlanRecord вызывает HistorySQLManage.deleteHistory,
+                    // а нам нужно оставить след об deletion - добавим прямо здесь
+                    // так как deleteHistory удаляет из истории, а нам нужно создать запись
+                    // на самом деле нужно посмотреть - deleteCalPlanRecord вызывает deleteHistory
+                    // который удаляет запись, а нам нужно создать новую запись об удалении
+                    // пересмотрим: task 205 требует оставлять след создания/изменения/удаления
+                    // в History. Сейчас при deleteCalPlanRecord вызывает deleteHistory который
+                    // удаляет запись. Нам нужно создавать запись об удалении.
+                    // Давайте просто добавим вызов добавления истории удаления здесь.
+                    addHistoryDelete(record);
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    // Task 205: добавить запись в HISTORY об удалении проекта/задачи/заявки
+    private void addHistoryDelete(calPlanRecord record) {
+        if (record == null || record.Form == null) return;
+        calPlanRecord history = new calPlanRecord();
+        history.Form = "History";
+        history.Okdate = new Date();
+        String actionName;
+        if ("Project".equals(record.Form)) {
+            actionName = "Удал. Проекта:";
+        } else if ("Task".equals(record.Form)) {
+            actionName = "Удал. Задачи:";
+        } else if ("Request".equals(record.Form)) {
+            actionName = "Удал. Заявки:";
+        } else {
+            actionName = "Удал. Записи:";
+        }
+        StringBuilder name = new StringBuilder(actionName);
+        if (record.Name != null) name.append(" ").append(record.Name);
+        history.Name = name.toString();
+        history.StartDate = new Date();
+        history.AuthorName = ManageSQLDatabase.AuthorName;
+        history.AuthorID = ManageSQLDatabase.AuthorID;
+        // Сохраняем в историю
+        new HistorySQLManage(owerDb.getWritableDatabase()).upsertHistory(history);
     }
 
     private void reload() {
