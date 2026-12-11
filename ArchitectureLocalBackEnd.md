@@ -7,7 +7,7 @@
 ## 0. Сводные факты (коротко для ИИ)
 
 - Единственная локальная БД: SQLite, файл `WGPlanDatabase.db`.
-- Класс доступа: `ManageSQLDatabase extends SQLiteOpenHelper`, singleton (`getInstance(Context)`), `DATABASE_VERSION = 15` (v11 — Task 143: колонка `CALPARAM.SyncTime`; v12 — Task 149: `HEALTHPLAN`/`LIVETYPE`.FoodWeight и .DrinkValue тип `REAL`; v13 — Task 173: колонка `HEALTHPLAN.Icon`; v14 — Task 194: CALPARAM.Button6Id; v15 — Task 194: HOLIDAYS.DayType + CONTACTS.UNID safety-net). Task 146: статический геттер `getDatabaseVersion()` отдаёт текущую версию схемы для экрана «О Программе» (`AboutActivity`).
+- Класс доступа: `ManageSQLDatabase extends SQLiteOpenHelper`, singleton (`getInstance(Context)`), `DATABASE_VERSION = 16` (v11 — Task 143: колонка `CALPARAM.SyncTime`; v12 — Task 149: `HEALTHPLAN`/`LIVETYPE`.FoodWeight и .DrinkValue тип `REAL`; v13 — Task 173: колонка `HEALTHPLAN.Icon`; v14 — Task 194: CALPARAM.Button6Id; v15 — Task 194: HOLIDAYS.DayType + CONTACTS.UNID safety-net; v16 — Task 206: колонка `CALPARAM.SyncServerCount`). Task 146: статический геттер `getDatabaseVersion()` отдаёт текущую версию схемы для экрана «О Программе» (`AboutActivity`).
 - Task 139: `ManageSQLDatabase` — фасад (схема/миграции + делегаты); CRUD каждой таблицы — в своём `*SQLManage` (`CalPlanSQLManage`, `CalParamSQLManage`, `ContactsSQLManage`, `HolidaysSQLManage`, а также прежние `HistorySQLManage`, `NoteRememSQLManage`, `HealthSQLManage`, `LivetypeSQLManage`, `SmsSQLManage`); экраны вызывают методы `ManageSQLDatabase` без изменений.
 - Все DDL-строки собраны в `ConstantsSQLDb` (`CREATE_TABLE_*`, `INSERT_*`, `UPDATE_*`).
 - Паттерн доступа: на таблицу — свой менеджер (`*SQLManage`) и свой record-класс (POJO, Serializable).
@@ -36,15 +36,15 @@
 `Address, Name, Password, Vedushii, VedushiiID, StartPage` (стартовая страница),
 `Button1Id..Button5Id` (id записей LIVETYPE для быстрых кнопок MainActivity: по умолчанию Шагомер/Бургер/Кофе/Авария/Гулянка),
 `Height, Weight, Age` (рост/вес/возраст), `AttachFolder` (папка вложений, умолч. `Attachments`), `DBName`,
-`SyncTime` (время последней синхронизации, Task 143 — обновляется только после успешного обмена через `SynchroCal`).
+`SyncTime` (время последней синхронизации, Task 143 — обновляется только после успешного обмена через `SynchroCal`), `SyncServerCount` (Task 206 — кол-во изменений, которое последний раз прислал сервер, обновляется после успешной синхронизации).
 
 ## 3. Менеджеры БД (java)
 
 | Класс | Таблица | Основные методы |
 |---|---|---|
-| `ManageSQLDatabase` | Схема/миграции всех таблиц (DDL — только в `ConstantsSQLDb`) + фасад к пер-табличным менеджерам (Task 139) | singleton `getInstance`, `onCreate`/`onUpgrade` (+ safety-net колонок, Task 34), `upsertCalPlan` (маршрутизация по Form), `deleteCalPlanRecord`, `getDayRecords`, `getCalPlanHistory`, `execSelectArrMap`, `generateUNID32(String prefix)` (Task 185: UNID до 32 символов с опциональным префиксом); прежние методы CALPLAN/CALPARAM/CONTACTS/HOLIDAYS сохранены как делегаты; **Task 203**: `getSyncQueueRecords()` (все записи SYNC_QUEUE, сортировка `created_at` ASC), `deleteSyncQueueRecords(List<Integer> ids)` (удаление отправленных записей после выгрузки) |
+| `ManageSQLDatabase` | Схема/миграции всех таблиц (DDL — только в `ConstantsSQLDb`) + фасад к пер-табличным менеджерам (Task 139) | singleton `getInstance`, `onCreate`/`onUpgrade` (+ safety-net колонок, Task 34), `upsertCalPlan` (маршрутизация по Form), `deleteCalPlanRecord`, `getDayRecords`, `getCalPlanHistory`, `execSelectArrMap`, `generateUNID32(String prefix)` (Task 185: UNID до 32 символов с опциональным префиксом); прежние методы CALPLAN/CALPARAM/CONTACTS/HOLIDAYS сохранены как делегаты; **Task 203**: `getSyncQueueRecords()` (все записи SYNC_QUEUE, сортировка `created_at` ASC), `deleteSyncQueueRecords(List<Integer> ids)` (удаление отправленных записей после выгрузки); **Task 206**: `updateCalParamSyncServerCount(Integer, Integer)` |
 | `CalPlanSQLManage` | CALPLAN (Project/Task/Request) | `upsert`, `delete`, `getByDate` (диапазон StartDate..EndDate, Task 38), `getByForm`, `getProjectsTasks` (Все/Рабочие), `getTasksByProject`, `getProjectsByRequestName` |
-| `CalParamSQLManage` | CALPARAM | `get` (умолчания Height/Weight/Age/AttachFolder/DBName, Tasks 54/100), `upsert`, `updateSyncTime` (Task 143: корректировка только поля SyncTime) |
+| `CalParamSQLManage` | CALPARAM | `get` (умолчания Height/Weight/Age/AttachFolder/DBName, Tasks 54/100), `upsert`, `updateSyncTime` (Task 143: корректировка только поля SyncTime), `updateSyncServerCount` (Task 206: корректировка только поля SyncServerCount) |
 | `ContactsSQLManage` | CONTACTS | `getContactById`/`getContactByPhone`/`getContactBySurnameFirstName`, `upsertContact` (+ запись в HISTORY «Добавление/Изменение»), `deleteContact` (снимок в HISTORY), `getContacts` |
 | `HolidaysSQLManage` | HOLIDAYS | `getHolidays`, `upsertHolidays`, `deleteHolidays` (Task 196: очистка производственного календаря за год), `needsHolidayUpdate` |
 | `HistorySQLManage` | HISTORY | upsert / delete / getById / выборка по дате (record = calPlanRecord, сортировка `Okdate DESC, id DESC` — сверху самая поздняя) |

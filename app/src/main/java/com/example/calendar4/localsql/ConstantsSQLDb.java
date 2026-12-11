@@ -204,7 +204,8 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
             "Age INTEGER, " +//Label: Возраст, лет (умолчание 50)
             "AttachFolder TEXT, " +//Label: Папка вложений InfoFieldView (умолчание Attachments)
             "DBName TEXT, " +//Label: Название базы данных
-            "SyncTime TEXT" +//Label: Время синхронизации (Task 143)
+            "SyncTime TEXT, " +//Label: Время синхронизации (Task 143)
+            "SyncServerCount INTEGER" +//Label: Кол-во изменений от сервера (Task 206)
             ")";
     
     public static final String CREATE_TABLE_HOLIDAYS = "CREATE TABLE IF NOT EXISTS HOLIDAYS (" +

@@ -282,7 +282,7 @@
             android:layout_gravity="center_vertical" />
     </LinearLayout>
 
-    <!-- Task 143: кнопка запуска синхронизации CalParamRecord с сервером -->
+    <!-- Task 143: кнопка запуска синхронизации CalParamRecord с сервером (счетчик в тексте кнопки задается в коде) -->
     <Button
         android:id="@+id/btnSync"
         android:layout_width="match_parent"
@@ -291,32 +291,26 @@
         android:layout_marginBottom="4dp"
         android:text="Синхронизовать" />
 
-    <!-- Task 204: счетчик накопленных изменений в SYNC_QUEUE (нередактируемое поле) -->
-    <LinearLayout
+    <!-- Task 206: кол-во изменений, присланных сервером (хранится в CALPARAM.SyncServerCount) -->
+    <TextView
+        android:id="@+id/textViewSyncServerCount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="8dp">
+        android:text="Прислано изменений сервером - 0"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="#1ACCAD"
+        android:layout_marginBottom="4dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Накоплено изменений: "
-            android:textSize="14sp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginEnd="4dp" />
-
-        <TextView
-            android:id="@+id/textViewSyncQueueCount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#1ACCAD"
-            android:layout_gravity="center_vertical" />
-
-    </LinearLayout>
+    <!-- Task 206: дата последней синхронизации (хранится в CALPARAM.SyncTime) -->
+    <TextView
+        android:id="@+id/textViewLastSyncDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Дата последней синхронизации: ещё не было"
+        android:textSize="14sp"
+        android:textColor="#1ACCAD"
+        android:layout_marginBottom="8dp" />
 
     <!-- Task 105: разделительная линия - заголовок секции "Настройки интерфейса" -->
     <LinearLayout

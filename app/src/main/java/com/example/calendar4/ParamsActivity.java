@@ -70,6 +70,8 @@ public class ParamsActivity extends BaseScreenActivity {
     private Button btnSync;                // Task 143: запуск синхронизации с сервером
     private Button btnUpdateCalendar;      // Task 196: обновление производственного календаря
     private Button btnClearTable;          // Task 201: очистка таблицы в локальной БД
+    private TextView textViewSyncServerCount; // Task 206: кол-во изменений от сервера
+    private TextView textViewLastSyncDate;    // Task 206: дата последней синхронизации
 
     private ManageSQLDatabase owerDb;
     private CalParamRecord currentRecord;
@@ -78,7 +80,7 @@ public class ParamsActivity extends BaseScreenActivity {
     private static final String[] DB_TABLES = {
             "CALPLAN", "HISTORY", "NOTEPLAN", "HEALTHPLAN",
             "LIVETYPE", "CLASSIFICATOR", "CALPARAM", "HOLIDAYS",
-            "CONTACTS", "SMSCALPLAN"
+            "CONTACTS", "SMSCALPLAN", "SYNC_QUEUE"
     };
 
     // Contacts for the "Ведущий" picker (display text and identifier)
@@ -117,6 +119,8 @@ public class ParamsActivity extends BaseScreenActivity {
         btnSync = findViewById(R.id.btnSync);
         btnUpdateCalendar = findViewById(R.id.btnUpdateCalendar);
         btnClearTable = findViewById(R.id.btnClearTable);
+        textViewSyncServerCount = findViewById(R.id.textViewSyncServerCount);
+        textViewLastSyncDate = findViewById(R.id.textViewLastSyncDate);
 
         // Initialize database and load current parameters
         // owerDb = new ManageSQLDatabase(this);
@@ -233,6 +237,7 @@ public class ParamsActivity extends BaseScreenActivity {
         });
         // Task 204: обновляем текст на кнопке синхронизации с количеством записей SYNC_QUEUE
         updateSyncButtonText();
+        updateSyncInfoTexts();
 
         // Task 196: кнопка «Обновить Календарь» — очистка и пересчет производственного календаря
         btnUpdateCalendar.setOnClickListener(new View.OnClickListener() {
@@ -368,8 +373,13 @@ public class ParamsActivity extends BaseScreenActivity {
         SynchroCal synchro = new SynchroCal(this, address, name, password);
         synchro.synchronize(currentRecord, new SynchroCal.SynchroListener() {
             @Override
-            public void onSyncSuccess(String session, String message) {
+            public void onSyncSuccess(String session, String message, int acceptedCount) {
                 currentRecord = owerDb.getCalParam();
+                // Task 206: сохранить кол-во изменений от сервера в CALPARAM
+                if (currentRecord != null && currentRecord.id != null) {
+                    currentRecord.SyncServerCount = acceptedCount;
+                    owerDb.updateCalParamSyncServerCount(currentRecord.id, acceptedCount);
+                }
                 // Task 205: записать в HISTORY об успешной синхронизации
                 calPlanRecord history = new calPlanRecord();
                 history.Form = "History";
@@ -379,6 +389,10 @@ public class ParamsActivity extends BaseScreenActivity {
                 history.AuthorName = ManageSQLDatabase.AuthorName;
                 history.AuthorID = ManageSQLDatabase.AuthorID;
                 new HistorySQLManage(owerDb.getWritableDatabase()).upsertHistory(history);
+                // Обновить отображение информации о синхронизации (счетчик в кнопке очистился, SyncTime/SyncServerCount обновились)
+                currentRecord = owerDb.getCalParam();
+                updateSyncButtonText();
+                updateSyncInfoTexts();
                 Toast.makeText(ParamsActivity.this, message + " (сессия " + session + ")", Toast.LENGTH_LONG).show();
             }
 
@@ -421,6 +435,16 @@ public class ParamsActivity extends BaseScreenActivity {
                                 Toast.LENGTH_LONG).show());
             }
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Task 206: счётчик накопленных изменений обновляем динамически при каждом показе экрана
+        if (owerDb != null) {
+            updateSyncButtonText();
+            updateSyncInfoTexts();
+        }
     }
 
     @Override
@@ -576,7 +600,20 @@ public class ParamsActivity extends BaseScreenActivity {
     private void updateSyncButtonText() {
         if (owerDb == null) return;
         int syncQueueSize = owerDb.getSyncQueueRecords().size();
-        String buttonText = "Синхронизация" + "\n" + "Накоплено изменений - " + syncQueueSize;
+        String buttonText = "Синхронизовать" + "\n" + "Накоплено изменений - " + syncQueueSize;
         btnSync.setText(buttonText);
+    }
+
+    // Task 206: обновление под кнопкой информации о синхронизации (из CALPARAM: SyncServerCount, SyncTime)
+    private void updateSyncInfoTexts() {
+        if (owerDb == null || currentRecord == null) return;
+        if (textViewSyncServerCount != null) {
+            int count = currentRecord.SyncServerCount != null ? currentRecord.SyncServerCount : 0;
+            textViewSyncServerCount.setText("Прислано изменений сервером - " + count);
+        }
+        if (textViewLastSyncDate != null) {
+            String syncTime = currentRecord.SyncTime != null ? currentRecord.SyncTime : "ещё не было";
+            textViewLastSyncDate.setText("Дата последней синхронизации: " + syncTime);
+        }
     }
 }

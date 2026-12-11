@@ -46,7 +46,7 @@ import java.util.concurrent.Executors;
 public class SynchroCal {
 
     public interface SynchroListener {
-        void onSyncSuccess(String session, String message);
+        void onSyncSuccess(String session, String message, int acceptedCount);
         void onSyncError(String error);
         /**
          * Task 203: вызван после приёма входящей QUEUE с сервера в память.
@@ -146,7 +146,7 @@ public class SynchroCal {
                     }
 
                     notifySuccess(listener, currentSession != null ? currentSession : "",
-                            "Синхронизация " + CONTENT_TYPE_CALPARAM + " и SYNC_QUEUE выполнена");
+                            "Синхронизация " + CONTENT_TYPE_CALPARAM + " и SYNC_QUEUE выполнена", totalSent);
                 } catch (Exception e) {
                     Log.e(TAG, "synchronize", e);
                     notifyError(listener, "Ошибка синхронизации: " + e.getMessage());
@@ -367,11 +367,11 @@ public class SynchroCal {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
     }
 
-    private void notifySuccess(final SynchroListener listener, final String session, final String message) {
+    private void notifySuccess(final SynchroListener listener, final String session, final String message, final int acceptedCount) {
         mainHandler.post(new Runnable() {
             @Override
             public void run() {
-                listener.onSyncSuccess(session, message);
+                listener.onSyncSuccess(session, message, acceptedCount);
             }
         });
     }

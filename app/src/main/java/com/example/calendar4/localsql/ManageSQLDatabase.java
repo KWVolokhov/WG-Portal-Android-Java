@@ -27,7 +27,7 @@ import com.example.calendar4.records.holidayRecord;
  * Экраны продолжают работать через методы этого класса - вызовы не менялись.
  */
 public class ManageSQLDatabase extends SQLiteOpenHelper {
-    private static final int DATABASE_VERSION = 15;
+    private static final int DATABASE_VERSION = 16;
     public static final String DATABASE_NAME = "WGPlanDatabase.db";
 
     public static String AuthorName = null;
@@ -91,6 +91,7 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         upgradeToV13(db, oldVersion);
         upgradeToV14(db, oldVersion);
         upgradeToV15(db, oldVersion);
+        upgradeToV16(db, oldVersion);
         safetyNetColumns(db);
     }
 
@@ -264,6 +265,11 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         }
         addColumnIfMissing(db, "CONTACTS", "UNID", "TEXT");
     }
+
+    // Version 16 (Task 206): CALPARAM — колонка SyncServerCount (кол-во изменений от сервера)
+    private void upgradeToV16(SQLiteDatabase db, int oldVersion) {
+        if (oldVersion < 16) addColumnIfMissing(db, "CALPARAM", "SyncServerCount", "INTEGER");
+    }
     // Safety net (Task 34): гарантируем наличие всех колонок, какие нужны приложению
     // (старые сборки могли иметь завышенную версию БД и пропустить классические миграции).
     private void safetyNetColumns(SQLiteDatabase db) {
@@ -299,6 +305,7 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         addColumnIfMissing(db, "CALPARAM", "AttachFolder", "TEXT");
         addColumnIfMissing(db, "CALPARAM", "DBName", "TEXT");
         addColumnIfMissing(db, "CALPARAM", "SyncTime", "TEXT");
+        addColumnIfMissing(db, "CALPARAM", "SyncServerCount", "INTEGER");
         // Task 106: таблица СМС создаётся и наполняется тестовыми записями на всякий случай
         try {
             db.execSQL(ConstantsSQLDb.CREATE_TABLE_SMSCALPLAN);
@@ -538,6 +545,11 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
     /** Task 143: корректировка записи CALPARAM только в поле SyncTime. */
     public void updateCalParamSyncTime(Integer recordId, String syncTime) {
         new CalParamSQLManage(getWritableDatabase()).updateSyncTime(recordId, syncTime);
+    }
+
+    /** Task 206: корректировка записи CALPARAM только в поле SyncServerCount. */
+    public void updateCalParamSyncServerCount(Integer recordId, Integer syncServerCount) {
+        new CalParamSQLManage(getWritableDatabase()).updateSyncServerCount(recordId, syncServerCount);
     }
 
     // ===================== Фасад CONTACTS (ContactsSQLManage) =====================

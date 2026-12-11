@@ -58,6 +58,7 @@ public class CalParamSQLManage {
         record.AttachFolder = getString(cursor, "AttachFolder");
         record.DBName = getString(cursor, "DBName");
         record.SyncTime = getString(cursor, "SyncTime");
+        record.SyncServerCount = getInteger(cursor, "SyncServerCount");
         // Task 54/100: умолчания, когда значение ещё не задано
         if (record.Height == null) record.Height = CalParamRecord.DEFAULT_HEIGHT;
         if (record.Weight == null) record.Weight = CalParamRecord.DEFAULT_WEIGHT;
@@ -93,6 +94,7 @@ public class CalParamSQLManage {
         SQLNullHelper.putText(values, "AttachFolder", record.AttachFolder);
         SQLNullHelper.putText(values, "DBName", record.DBName);
         SQLNullHelper.putText(values, "SyncTime", record.SyncTime);
+        SQLNullHelper.putInt(values, "SyncServerCount", record.SyncServerCount);
         if (record.id != null) {
             int rowsAffected = db.update("CALPARAM", values, "id=?",
                     new String[]{String.valueOf(record.id)});
@@ -107,6 +109,14 @@ public class CalParamSQLManage {
         if (recordId == null) return;
         ContentValues values = new ContentValues();
         values.put("SyncTime", syncTime);
+        db.update("CALPARAM", values, "id=?", new String[]{String.valueOf(recordId)});
+    }
+
+    // Task 206: корректировка записи CALPARAM только в поле SyncServerCount (после успешного обмена)
+    public void updateSyncServerCount(Integer recordId, Integer syncServerCount) {
+        if (recordId == null) return;
+        ContentValues values = new ContentValues();
+        SQLNullHelper.putInt(values, "SyncServerCount", syncServerCount);
         db.update("CALPARAM", values, "id=?", new String[]{String.valueOf(recordId)});
     }
 

@@ -18,9 +18,7 @@ import android.widget.Toast;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 import com.example.calendar4.BaseScreenActivity;
 import com.example.calendar4.localsql.ManageSQLDatabase;
@@ -53,8 +51,6 @@ public class HealthActivity extends BaseScreenActivity {
     private ArrayAdapter<healthPlanRecord> adapter;
     private ArrayList<healthPlanRecord> records;
     private Date day;
-    // Task 172: Form -> имя иконки drawable (из поля Icon справочника LIVETYPE), заполняется в reload()
-    private Map<String,String> healthFormIconMap = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,8 +89,8 @@ public class HealthActivity extends BaseScreenActivity {
                 row.setMiddleText(recordTime(record));
                 // Task 142: третья строка - поле Info, а если оно не заполнено - Комментарий
                 row.setBottomText(shortBodyText(InfoFieldView.listText(record.BodyText, record.Comment)));
-                // Task 173: иконка из поля Icon записи healthPlanRecord; если пусто — берем из справочника LIVETYPE (старая логика)
-                String iconName = (record.Icon != null && !record.Icon.isEmpty()) ? record.Icon : healthFormIconMap.get(record.Form);
+                // Task 173: иконка из поля Icon записи healthPlanRecord; если пусто — иконка по Form
+                String iconName = (record.Icon != null && !record.Icon.isEmpty()) ? record.Icon : null;
                 row.setTypeIcon(MessageListItem.resolveListIcon(HealthActivity.this, iconName, iconForForm(record.Form)));
                 row.setOnEditClickListener(v -> openEdit(record));
                 row.setOnDeleteClickListener(v -> confirmDelete(record));
@@ -136,19 +132,6 @@ public class HealthActivity extends BaseScreenActivity {
             for (healthPlanRecord r : arr) {
                 if (r != null) records.add(r);
             }
-        }
-        // Task 172: загружаем из справочника LIVETYPE соответствие Form -> имя иконки (поля Icon)
-        healthFormIconMap.clear();
-        try {
-            LivetypeSQLManage ltDb = new LivetypeSQLManage(ManageSQLDatabase.getInstance(this).getWritableDatabase());
-            livetypeRecord[] all = ltDb.getAllLivetype("");
-            if (all != null) {
-                for (livetypeRecord lr : all) {
-                    if (lr != null && lr.Form != null) healthFormIconMap.put(lr.Form, lr.Icon);
-                }
-            }
-        } catch (Exception ignored) {
-            // Не críticaльно: иконки по типам останутся стандартными
         }
         if (adapter != null) adapter.notifyDataSetChanged();
         updateDayTotals();
