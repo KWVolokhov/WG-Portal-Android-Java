@@ -1,5 +1,7 @@
 package com.example.calendar4.localsql;
 
+
+
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -10,10 +12,7 @@ import java.util.Date;
 import java.util.Locale;
 
 import com.example.calendar4.InfoFieldView;
-import com.example.calendar4.localsql.ManageSQLDatabase;
-import com.example.calendar4.localsql.SQLNullHelper;
 import com.example.calendar4.records.ContactRecord;
-import com.example.calendar4.records.calPlanRecord;
 
 /**
  * Task 139: менеджер таблицы CONTACTS - вынесен из ManageSQLDatabase по образцу
@@ -37,7 +36,10 @@ public class ContactsSQLManage {
         // Snapshot the contact before deletion
         ContactRecord record = getContactById(id);
         // Log "Удал. Конт.:" before actually deleting (fields go to BodyText)
-        addHistory("Удал. Конт.:", record, buildContactBodyText(record));
+        String recName =  "Удал. Конт.:";
+        if (record.Surname != null) recName = recName + " " + record.Surname;
+        if (record.FirstName != null) recName = recName + " " + record.FirstName;
+        TrackSQLManage.addHistory(db, recName, buildContactBodyText(record));
         db.delete("CONTACTS", "id=?", new String[]{String.valueOf(id)});
     }
 
@@ -101,8 +103,9 @@ public class ContactsSQLManage {
         return result;
     }
 
+
     /** Записать в HISTORY запись о действии над контактом (Form=History). */
-    private void addHistory(String action, ContactRecord record, String bodyText) {
+    /*private void addHistory(String action, ContactRecord record, String bodyText) {
         if (record == null) return;
         calPlanRecord history = new calPlanRecord();
         history.Form = "History";
@@ -118,7 +121,7 @@ public class ContactsSQLManage {
         if (bodyText != null && !bodyText.isEmpty()) history.BodyText = bodyText;
         // History is stored in its own HISTORY table
         new HistorySQLManage(db).upsertHistory(history);
-    }
+    }*/
 
     /** Непустые поля контакта через ','; русские подписи как в карточке. */
     private String buildContactBodyText(ContactRecord r) {
@@ -223,9 +226,12 @@ public class ContactsSQLManage {
         fillAuthorFromParams(record);
         ContentValues values = new ContentValues();
         fillContactValues(values, record);
-        boolean updated = record.id != null;
         TrackSQLManage.saveAndTrackDiff(db, "CONTACTS", "id", String.valueOf(record.id), values);
-        addHistory(updated ? "Изменение" : "Добавление", record, null);
+
+        String recName =  (record.id != null) ? "Изменение" : "Добавление";
+        if (record.Surname != null) recName = recName + " " + record.Surname;
+        if (record.FirstName != null) recName = recName + " " + record.FirstName;
+        TrackSQLManage.addHistory(db,recName, null);
     }
 
     // Все поля контакта (включая даты) в ContentValues

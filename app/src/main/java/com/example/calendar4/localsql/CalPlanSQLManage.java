@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.Locale;
 
 import com.example.calendar4.localsql.SQLNullHelper;
+import com.example.calendar4.records.ContactRecord;
 import com.example.calendar4.records.calPlanRecord;
 
 /**
@@ -37,6 +38,12 @@ public class CalPlanSQLManage {
         ContentValues values = new ContentValues();
         fillCalPlanValues(values, record);
         TrackSQLManage.saveAndTrackDiff(db, TABLE_CALPLAN, "id", String.valueOf(record.id), values);
+
+        String recName =  (record.id != null) ? "Изменение" : "Добавление";
+        if (record.Form != null) recName = recName + " " + record.Form;
+        if (record.Name != null) recName = recName + " " + record.Name;
+
+        TrackSQLManage.addHistory(db, recName, null);
     }
 
     // Автозаполняемые и пользовательские поля записи CALPLAN
@@ -83,9 +90,27 @@ public class CalPlanSQLManage {
     /** Delete a CALPLAN record by its id. */
     public void delete(Integer id) {
         if (id == null) return;
+        // Snapshot the contact before deletion
+        calPlanRecord record = getCalPlanRecordById(id);
+        String recName =  "Удал.:";
+        if (record.Form != null) recName = recName + " " + record.Form;
+        if (record.Name != null) recName = recName + " " + record.Name;
+
+        TrackSQLManage.addHistory(db, recName, null);
+
         db.delete("CALPLAN", "id=?", new String[]{String.valueOf(id)});
     }
-
+    public calPlanRecord getCalPlanRecordById(Integer id) {
+        if (id == null) return null;
+        Cursor cursor = db.query("CALPLAN", null, "id=?", new String[]{String.valueOf(id)}, null, null, null);
+        calPlanRecord result = null;
+        if (cursor.getCount() > 0) {
+            cursor.moveToFirst();
+            result = cursorToCalPlan(cursor);
+        }
+        cursor.close();
+        return result;
+    }
     /** Записи CALPLAN, действующие в указанный день: день внутри [StartDate..EndDate]. */
     public calPlanRecord[] getByDate(Date date) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());

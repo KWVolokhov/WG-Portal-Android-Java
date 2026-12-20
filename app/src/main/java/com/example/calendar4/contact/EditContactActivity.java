@@ -79,7 +79,6 @@ public class EditContactActivity extends BaseScreenActivity {
         textViewDateModified = findViewById(R.id.textViewContactDateModified);
 
         // Initialize database
-        //owerDb = new ManageSQLDatabase(this);
 		owerDb = ManageSQLDatabase.getInstance(this);
 
         // Check if editing existing contact

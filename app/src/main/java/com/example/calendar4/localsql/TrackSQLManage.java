@@ -3,10 +3,16 @@ package com.example.calendar4.localsql;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+
+import com.example.calendar4.records.ContactRecord;
+import com.example.calendar4.records.calPlanRecord;
+
 import org.json.JSONException;
 import org.json.JSONObject;
+import java.util.Date;
 
-//Класс сделан для хранения следов вносимых изменений с последнего раза синхронизации с сервером
+// Класс сделан для хранения следов вносимых изменений с последнего раза синхронизации с сервером,
+// а также заполнение History
 public class TrackSQLManage {
 
     public static void saveAndTrackDiff(SQLiteDatabase db, String tableName, String idColumn, String recordId, ContentValues newValues) {
@@ -68,16 +74,28 @@ public class TrackSQLManage {
             db.endTransaction();
         }
     }
-
     // Проверка, изменилось ли значение с учетом типов SQLite и NULL
     private static boolean isValueChanged(Cursor cursor, int colIndex, Object newVal) {
-        if (cursor.isNull(colIndex)) {
-            return newVal != null;
-        }
-        if (newVal == null) {
-            return true;
-        }
+        if (cursor.isNull(colIndex)) return newVal != null;
+        if (newVal == null) return true;
         String oldStr = cursor.getString(colIndex);
         return !oldStr.equals(String.valueOf(newVal));
+    }
+    /** Записать в HISTORY запись о действии над контактом (Form=History). */
+    public static void addHistory(SQLiteDatabase db, String recName, String bodyText) {
+        if (recName == null) return;
+        calPlanRecord history = new calPlanRecord();
+        history.Form = "History";
+        history.Okdate = new Date();
+        // History records must appear in the calendar list on the day the entry was made
+        history.StartDate = new Date();
+        history.AuthorName = ManageSQLDatabase.AuthorName;
+        history.AuthorID = ManageSQLDatabase.AuthorID;
+        //if (record.Surname != null) name.append(" ").append(record.Surname);
+        //if (record.FirstName != null) name.append(" ").append(record.FirstName);
+        history.Name = recName;
+        if (bodyText != null && !bodyText.isEmpty()) history.BodyText = bodyText;
+        // History is stored in its own HISTORY table
+        new HistorySQLManage(db).upsertHistory(history);
     }
 }

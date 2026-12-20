@@ -1,0 +1,12 @@
+# .continueignore
+
+.git/
+.gradle/
+.idea/
+build/
+app/build/
+.cxx/
+*.apk
+*.aar
+*.jar
+*.so

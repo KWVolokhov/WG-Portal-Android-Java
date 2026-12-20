@@ -1,0 +1,12 @@
+## Rules
+- Android 8 (API 26) compatibility.
+- Do not analyze or modify Git, Gradle, tests, Tesklist.txt, or task text files.
+- Do not modify or re-save any *.md files (including ArchitectureUI.md, ArchitectureLocalBackEnd.md, ArchitectureServerSynkhro.md).
+- Do not re-save files if only indentation or comments changed.
+- Java: single-statement if (...) goes on one line with if, without {}.
+- Limits: method <= 150 lines, <= 3 // comments; *.java <= 600 lines (split if exceeded).
+- Exception: ConstantsSQLDb.java must not be split or modified unless explicitly asked.
+- Verify matching { and } in every changed *.java file.
+
+## Notes
+After logic changes, only remind in chat which Architecture*.md file needs manual update.

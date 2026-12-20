@@ -312,7 +312,6 @@ public class ProjectsActivity extends BaseScreenActivity {
         // Сохраняем в историю
         new HistorySQLManage(owerDb.getWritableDatabase()).upsertHistory(history);
     }
-
     private void reload() {
         allRecords.clear();
         String filter = editTextFilter != null ? editTextFilter.getText().toString().trim() : "";
@@ -324,7 +323,6 @@ public class ProjectsActivity extends BaseScreenActivity {
         }
         if (adapter != null) adapter.notifyDataSetChanged();
     }
-
     /** Данные списка по режиму: Все/Рабочие, задачи проекта, проекты+задачи заявки. */
     private calPlanRecord[] collectRecords(String filter) {
         if (FORM_REQUEST.equals(sourceForm)) return collectRequestRecords();
