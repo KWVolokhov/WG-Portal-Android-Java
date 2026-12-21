@@ -559,6 +559,7 @@ public class ParamsActivity extends BaseScreenActivity {
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
                         String tableName = DB_TABLES[which];
+                        int recordCount=-1
                         showClearTableConfirmDialog(tableName);
                     }
                 })
