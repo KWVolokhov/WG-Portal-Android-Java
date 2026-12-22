@@ -552,14 +552,19 @@ public class ParamsActivity extends BaseScreenActivity {
     private void showClearTableDialog() {
         if (DB_TABLES == null || DB_TABLES.length == 0) return;
         int checkedItem = 0;
+        // Формируем список с именами таблиц и количеством записей в скобках
+        String[] items = new String[DB_TABLES.length];
+        for (int i = 0; i < DB_TABLES.length; i++) {
+            int count = owerDb != null ? owerDb.getRecCount(DB_TABLES[i]) : -1;
+            items[i] = DB_TABLES[i] + " (" + (count >= 0 ? count : "?") + ")";
+        }
         new AlertDialog.Builder(this)
                 .setTitle("Выберите таблицу для очистки")
-                .setSingleChoiceItems(DB_TABLES, checkedItem, new DialogInterface.OnClickListener() {
+                .setSingleChoiceItems(items, checkedItem, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
                         String tableName = DB_TABLES[which];
-                        int recordCount=-1
                         showClearTableConfirmDialog(tableName);
                     }
                 })
@@ -569,9 +574,11 @@ public class ParamsActivity extends BaseScreenActivity {
 
     // Task 201: диалог подтверждения удаления всех данных из выбранной таблицы
     private void showClearTableConfirmDialog(final String tableName) {
+        int count = owerDb != null ? owerDb.getRecCount(tableName) : -1;
+        String countStr = count >= 0 ? String.valueOf(count) : "?";
         new AlertDialog.Builder(this)
                 .setTitle("Подтверждение удаления")
-                .setMessage("Удалить все данные из таблицы " + tableName + " ?")
+                .setMessage("Удалить все данные из таблицы " + tableName + " (" + countStr + " записей)?")
                 .setPositiveButton("Да", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -600,7 +607,7 @@ public class ParamsActivity extends BaseScreenActivity {
     // Task 204: метод обновления текста на кнопке синхронизации
     private void updateSyncButtonText() {
         if (owerDb == null) return;
-        int syncQueueSize = owerDb.getSyncQueueRecords().size();
+        int syncQueueSize = owerDb.getRecCount("SYNC_QUEUE");
         String buttonText = "Синхронизовать" + "\n" + "Накоплено изменений - " + syncQueueSize;
         btnSync.setText(buttonText);
     }

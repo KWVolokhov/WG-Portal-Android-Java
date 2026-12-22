@@ -658,4 +658,27 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
             }
         }
     }
+
+    /**
+     * Task 208: получить количество записей в указанной таблице по имени.
+     * Универсальный метод подсчёта записей для любой таблицы SQLite.
+     *
+     * @param tableName имя таблицы (например "SYNC_QUEUE", "CONTACTS", "CALPLAN" и т.д.)
+     * @return количество записей, или -1 при ошибке
+     */
+    public int getRecCount(String tableName) {
+        if (tableName == null || tableName.isEmpty()) return -1;
+        android.database.Cursor cursor = null;
+        try {
+            cursor = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM " + tableName, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                return cursor.getInt(0);
+            }
+        } catch (Exception e) {
+            // Non-fatal: возврат -1 при ошибке чтения
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return -1;
+    }
 }

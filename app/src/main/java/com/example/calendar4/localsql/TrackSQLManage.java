@@ -55,7 +55,10 @@ public class TrackSQLManage {
                     Object val = newValues.get(key);
                     deltaJson.put(key, val == null ? JSONObject.NULL : val);
                 }
-                db.insert(tableName, null, newValues);
+                long newRowId = db.insert(tableName, null, newValues);
+                if (newRowId != -1) {
+                    recordId = String.valueOf(newRowId);
+                }
             }
 
             // 2. Пишем готовую дельту в очередь синхронизации
