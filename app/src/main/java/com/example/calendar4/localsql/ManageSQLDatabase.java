@@ -80,8 +80,8 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         db.execSQL(ConstantsSQLDb.CREATE_TABLE_CONTACTS);
         // Task 106: таблица СМС (та же локальная БД)
         db.execSQL(ConstantsSQLDb.CREATE_TABLE_SMSCALPLAN);
-		// Создание базы изменений передававемой на сервер
-		db.execSQL(ConstantsSQLDb.CREATE_TABLE_SYNC_QUEUE);
+        // Создание базы изменений передававемой на сервер
+        db.execSQL(ConstantsSQLDb.CREATE_TABLE_SYNC_QUEUE);
     }
 
     @Override
