@@ -255,7 +255,7 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
             "DateReceived DATE " +                             //Label: Дата получения/отправки
             ")";
 			
-	public static final String CREATE_TABLE_SYNC_QUEUE = "CREATE TABLE SYNC_QUEUE (" +
+	public static final String CREATE_TABLE_SYNC_QUEUE = "CREATE TABLE IF NOT EXISTS SYNC_QUEUE (" +
 			"id INTEGER PRIMARY KEY AUTOINCREMENT, " +			// Уникальный номер
 			"created_at INTEGER NOT NULL, " +					// Дата время изменения
 			"table_name TEXT NOT NULL, " +						// Имя таблицы
