@@ -140,10 +140,12 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
             "Kallory INTEGER " +//Label: Каллории
             ")";
     public static final String CREATE_TABLE_CLASSIFICATOR = "CREATE TABLE IF NOT EXISTS CLASSIFICATOR (" +
-            "ID TEXT PRIMARY KEY, " +		//Label: ID
+            "ID TEXT PRIMARY KEY NOT NULL " +			//Label: ID
+            "DEFAULT (lower(hex(randomblob(16)))) " +
+            "CHECK (length(ID) = 32 AND ID NOT GLOB '*[^a-zA-Z0-9_]*'), " +
             "IDS TEXT, " +
-            "CATEGORY TEXT, " +				//Label: USERPLAN, STATUSPLAN, SYSTEMSPLAN
-            "SONAME TEXT " +					//Label: Сотудник
+            "CATEGORY TEXT, " +
+            "SONAME TEXT" +
             ")";
     public static final String[] INSERT_CLASSIFICATOR =
             {"INSERT OR IGNORE INTO CLASSIFICATOR (ID, IDS, CATEGORY, SONAME) VALUES ('STATUS_DRAFT_0000000000000000001', 'Draft', 'STATUSPLAN', 'Черновик');",
