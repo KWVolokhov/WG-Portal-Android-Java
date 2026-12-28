@@ -715,9 +715,6 @@ WG-Portal-Android-Java\app\src\main\res\drawable
 - 1) record.icon - и это правильно!, record.icon копируется только из одного места - из справочника LIVETYPE, и даже если в LIVETYPE пустое, должноь копироваться пустое
 - 2) Если в поле record.icon пусто, то иконка жестко соответствует полю Form
 - 3) По сути такое же правило действует в LyveType
-=============== DONE =========================
-=============== Todo =========================
-===============^Engineer Check & Fix AI done============
 
 208)ParamsActivity.java Размер раблицы SYNC_QUEUE получается как owerDb.getSyncQueueRecords().size(), что странно, т.к. нужно получать размер всех таблиц по имени и желательно иметь метод типа 
 GetRecCount("Имя_таблицы"), куда его воткнуть не ясно может к owerDb, может Static к ManageSQLDatabase, определи где правильнее
@@ -729,6 +726,23 @@ GetRecCount("Имя_таблицы"), куда его воткнуть не яс
 переделать на общий метод получения кол-ва записи в таблицах по имени
 
 209) TrackSQLManage.saveAndTrackDiff должен изменения в любой таблице сохранять в SYNC_QUEUE - не сохраняет в чатности в таблице CONTACTS проанализируй - исправь
+=============== DONE =========================
+=============== Todo =========================
+===============^Engineer Check & Fix AI done============
+
+210) аналогично вызова из меню Контакты организовать вызов из меню База знаний
+Так же как сделана каталог contact с классами ContactsActivity - список контактов, EditContactActivity - карточка редактирования контакта
+Сделать в каталоге knowbase KnowbaseActivity - список знаний по темам и категориям, EditKnowbaseActivity - карточка редактирования контакта, ViewKnowbaseActivity - карточка только чтения контакта
+ViewKnowbaseActivity отличается от EditKnowbaseActivity только тем что поля не редактируются, а так поля теже. В EditKnowbaseActivity из EditContactActivity перекочуют поля с той же логикой заполнения и только чтения
+Автор, Дата создания,Обновивший,Дата обновления
+Кроме того в Верхней части карточки EditKnowbaseActivity для рекдактирования нужны поля текстовые поля
+Название, Категория, Содержание, Комментарий
+Для карточки EditKnowbaseActivity очевидно в каталоге records нужно завести класс KnowbaseRecord
+и таблицу в SQLite как у остальных KNOWBASE с константой создания в localsql\ConstantsSQLDb.java
+из кнопок EditContactActivity нужны в EditKnowbaseActivity - ImageButton btnOK,ImageButton btnCancel
+из кнопок EditContactActivity нужны в ViewKnowbaseActivity - ImageButton btnCancel и добавить перед ним добавить внопку редактировать такого же размера иконка уже есть ic_edit.xml вызывающую редактирование 
+этой же записи KnowbaseRecord через EditKnowbaseActivity
+KnowbaseActivity в отличии от ContactsActivity на строчках листа вместо иконки ic_edit.xml и вызова EditContactActivity нужно иконку ic_view.xml и вызов ViewKnowbaseActivity
 ===============^Engineer Check & Fix AI fail============
 
 250) Начнем формировать ядро хранения на сервере, в качестве баз LN, 2-е базы одна чисто с кодом приема передачи, другая хранилище, стартуем со справочника Контакты, Справочника Типы жизнедеятельности

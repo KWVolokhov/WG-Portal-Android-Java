@@ -15,6 +15,7 @@ import java.util.Map;
 import com.example.calendar4.msg.SmsDefaultsSeeder;
 import com.example.calendar4.records.CalParamRecord;
 import com.example.calendar4.records.ContactRecord;
+import com.example.calendar4.records.KnowbaseRecord;
 import com.example.calendar4.records.SyncQueueRecord;
 import com.example.calendar4.records.calPlanRecord;
 import com.example.calendar4.records.holidayRecord;
@@ -78,6 +79,7 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         db.execSQL(ConstantsSQLDb.CREATE_TABLE_CALPARAM);
         db.execSQL(ConstantsSQLDb.CREATE_TABLE_HOLIDAYS);
         db.execSQL(ConstantsSQLDb.CREATE_TABLE_CONTACTS);
+        db.execSQL(ConstantsSQLDb.CREATE_TABLE_KNOWBASE);
         // Task 106: таблица СМС (та же локальная БД)
         db.execSQL(ConstantsSQLDb.CREATE_TABLE_SMSCALPLAN);
         // Создание базы изменений передававемой на сервер
@@ -301,6 +303,16 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         addColumnIfMissing(db, "CONTACTS", "AuthorName", "TEXT");
         addColumnIfMissing(db, "CONTACTS", "LastUpdatedByID", "TEXT");
         addColumnIfMissing(db, "CONTACTS", "LastUpdatedBy", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "Title", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "Category", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "Content", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "Comment", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "DateCreated", "DATE");
+        addColumnIfMissing(db, "KNOWBASE", "DateModified", "DATE");
+        addColumnIfMissing(db, "KNOWBASE", "AuthorID", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "AuthorName", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "LastUpdatedByID", "TEXT");
+        addColumnIfMissing(db, "KNOWBASE", "LastUpdatedBy", "TEXT");
         addColumnIfMissing(db, "CALPARAM", "Height", "INTEGER");
         addColumnIfMissing(db, "CALPARAM", "Weight", "INTEGER");
         addColumnIfMissing(db, "CALPARAM", "Age", "INTEGER");
@@ -584,6 +596,28 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
     /** Контакты с фильтром (3+ символа). */
     public ContactRecord[] getContacts(String filter) {
         return new ContactsSQLManage(getReadableDatabase()).getContacts(filter);
+    }
+
+    // ===================== Фасад KNOWBASE (KnowbaseSQLManage) =====================
+
+    /** Удалить запись базы знаний по id. */
+    public void deleteKnowbase(Integer id) {
+        new KnowbaseSQLManage(getWritableDatabase()).deleteKnowbase(id);
+    }
+
+    /** Запись базы знаний по id. */
+    public KnowbaseRecord getKnowbaseById(Integer id) {
+        return new KnowbaseSQLManage(getReadableDatabase()).getKnowbaseById(id);
+    }
+
+    /** Сохранить запись базы знаний. */
+    public void upsertKnowbase(KnowbaseRecord record) {
+        new KnowbaseSQLManage(getWritableDatabase()).upsertKnowbase(record);
+    }
+
+    /** Записи базы знаний с фильтром (3+ символа). */
+    public KnowbaseRecord[] getKnowbases(String filter) {
+        return new KnowbaseSQLManage(getReadableDatabase()).getKnowbases(filter);
     }
 
     // ===================== Фасад HOLIDAYS (HolidaysSQLManage) =====================

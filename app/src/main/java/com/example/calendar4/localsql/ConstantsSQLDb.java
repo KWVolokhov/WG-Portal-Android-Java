@@ -241,6 +241,20 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
             "LastUpdatedBy TEXT" +     //Label: Обновивший
             ")";
 
+    public static final String CREATE_TABLE_KNOWBASE = "CREATE TABLE IF NOT EXISTS KNOWBASE (" +
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+            "Title TEXT, " +        //Label: Название
+            "Category TEXT, " +     //Label: Категория
+            "Content TEXT, " +      //Label: Содержание
+            "Comment TEXT, " +      //Label: Комментарий
+            "DateCreated DATE, " +  //Label: Дата создания
+            "DateModified DATE, " + //Label: Дата обновления
+            "AuthorID TEXT, " +     //Label: ID Автора
+            "AuthorName TEXT, " +   //Label: Автор
+            "LastUpdatedByID TEXT, " + //Label: ID Обновившего
+            "LastUpdatedBy TEXT" +  //Label: Обновивший
+            ")";
+
     // Task 106: таблица СМС (одна и та же локальная БД, отдельный java-класс SmsSQLManage).
     // Type наследуется от стандартного СМС: Incoming (входящие) / Outgoing (исходящие) / Draft (черновик).
     public static final String CREATE_TABLE_SMSCALPLAN = "CREATE TABLE IF NOT EXISTS SMSCALPLAN (" +
