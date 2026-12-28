@@ -58,7 +58,8 @@ public class KnowbaseActivity extends BaseScreenActivity {
                 final KnowbaseRecord record = allRecords.get(position);
                 row.setTopText(record.Title != null ? record.Title : "");
                 row.setBottomText(record.Category != null ? record.Category : "");
-                row.setTypeIcon(R.drawable.ic_type_project);
+                row.setTypeIcon(R.drawable.ic_help);
+                row.setOnEditNewIcon("Посмотреть", R.drawable.ic_view, 3);
                 row.setOnEditClickListener(v -> openView(record));
                 row.setOnDeleteClickListener(v -> confirmDeleteKnowbase(record));
                 row.setPosition(position);

@@ -107,7 +107,18 @@
             android:name=".contact.EditContactActivity"
             android:exported="false"
              />
-
+        <activity
+            android:name=".knowbase.KnowbaseActivity"
+            android:exported="false"
+            />
+        <activity
+            android:name=".knowbase.ViewKnowbaseActivity"
+            android:exported="false"
+            />
+        <activity
+            android:name=".knowbase.EditKnowbaseActivity"
+            android:exported="false"
+            />
         <activity
             android:name=".project.ProjectsActivity"
             android:exported="false"

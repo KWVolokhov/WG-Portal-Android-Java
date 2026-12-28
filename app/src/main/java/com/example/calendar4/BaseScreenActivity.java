@@ -12,6 +12,7 @@ import com.example.calendar4.health.LivetypeActivity;
 import com.example.calendar4.help.HelpActivity;
 import com.example.calendar4.help.HelpConstants;
 import com.example.calendar4.help.SpotlightActivity;
+import com.example.calendar4.knowbase.KnowbaseActivity;
 import com.example.calendar4.msg.SmsActivity;
 import com.example.calendar4.project.ProjectsActivity;
 import com.example.calendar4.help.AboutActivity;
@@ -43,6 +44,7 @@ public abstract class BaseScreenActivity extends AppCompatActivity {
             startActivity(cal);
         }
         else if (id == R.id.contacts) startActivity(new Intent(this, ContactsActivity.class));
+        else if (id == R.id.knowbase) startActivity(new Intent(this, KnowbaseActivity.class));
         else if (id == R.id.livetype) startActivity(new Intent(this, LivetypeActivity.class));
 		else if (id == R.id.calculator) startActivity(new Intent(this, CaclActivity.class));
         else if (id == R.id.projects_all) startActivity(new Intent(this, ProjectsActivity.class));
