@@ -29,6 +29,10 @@ public class CalParamRecord implements Serializable {
 	public static final int DEFAULT_WEIGHT = 110; // Вес, кг
 	public static final int DEFAULT_AGE = 50;     // Возраст, лет
 
+	// Task 213: кол-во дней хранения
+	public static final int DEFAULT_HISTORY_DAYS = 92; // История (дней)
+	public static final int DEFAULT_HEALTH_DAYS = 92;  // Здоровье (дней)
+
 	// Task 100: папка вложений поля InfoFieldView и имя базы данных
 	public static final String DEFAULT_ATTACH_FOLDER = "Attachments";
 	public static final String DEFAULT_DB_NAME = "WGPlanDatabase.db";

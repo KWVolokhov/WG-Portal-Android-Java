@@ -72,9 +72,33 @@ public class KnowbaseSQLManage {
         if (record.DateModified != null) values.put("DateModified", sdf.format(record.DateModified));
     }
 
+    /** Возвращает все уникальные непустые значения Category из таблицы KNOWBASE. */
+    public String[] getUniqueCategories() {
+        ArrayList<String> list = new ArrayList<>();
+        Cursor cursor = db.query("KNOWBASE", new String[]{"Category"}, null, null, "Category", null, null);
+        if (cursor.getCount() > 0) {
+            cursor.moveToFirst();
+            while (!cursor.isAfterLast()) {
+                String cat = getString(cursor, "Category");
+                if (cat != null && !cat.trim().isEmpty() && !list.contains(cat)) {
+                    list.add(cat);
+                }
+                cursor.moveToNext();
+            }
+        }
+        cursor.close();
+        String[] result = new String[list.size()];
+        list.toArray(result);
+        return result;
+    }
+
     public KnowbaseRecord[] getKnowbases(String filter) {
+        return getKnowbases(filter, null);
+    }
+
+    public KnowbaseRecord[] getKnowbases(String filter, String categoryFilter) {
         ArrayList<KnowbaseRecord> list = new ArrayList<>();
-        Cursor cursor = queryKnowbases(filter);
+        Cursor cursor = queryKnowbases(filter, categoryFilter);
         if (cursor.getCount() > 0) {
             cursor.moveToFirst();
             while (!cursor.isAfterLast()) {
@@ -88,17 +112,37 @@ public class KnowbaseSQLManage {
         return records;
     }
 
-    private Cursor queryKnowbases(String filter) {
+    private Cursor queryKnowbases(String filter, String categoryFilter) {
+        ArrayList<String> selectionParts = new ArrayList<>();
+        ArrayList<String> argsList = new ArrayList<>();
+
         if (filter != null && filter.length() >= 3) {
             String searchPattern = "%" + filter.toLowerCase() + "%";
-            String selection = "LOWER(Title) LIKE ? OR LOWER(Category) LIKE ? OR "
-                    + "LOWER(Content) LIKE ? OR LOWER(Comment) LIKE ?";
-            String[] selectionArgs = new String[]{
-                    searchPattern, searchPattern, searchPattern, searchPattern
-            };
-            return db.query("KNOWBASE", null, selection, selectionArgs, null, null, "Title, Category");
+            selectionParts.add("(LOWER(Title) LIKE ? OR LOWER(Category) LIKE ? OR "
+                    + "LOWER(Content) LIKE ? OR LOWER(Comment) LIKE ?)");
+            argsList.add(searchPattern);
+            argsList.add(searchPattern);
+            argsList.add(searchPattern);
+            argsList.add(searchPattern);
         }
-        return db.query("KNOWBASE", null, null, null, null, null, "Title, Category");
+
+        if (categoryFilter != null && !categoryFilter.isEmpty() && !"ВСЕ".equals(categoryFilter)) {
+            selectionParts.add("Category = ?");
+            argsList.add(categoryFilter);
+        }
+
+        String selection = null;
+        if (!selectionParts.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < selectionParts.size(); i++) {
+                if (i > 0) sb.append(" AND ");
+                sb.append(selectionParts.get(i));
+            }
+            selection = sb.toString();
+        }
+
+        String[] selectionArgs = argsList.toArray(new String[0]);
+        return db.query("KNOWBASE", null, selection, selectionArgs, null, null, "Title, Category");
     }
 
     private KnowbaseRecord cursorToKnowbase(Cursor cursor) {

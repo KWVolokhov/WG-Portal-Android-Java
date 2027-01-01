@@ -4,16 +4,21 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 
 import com.example.calendar4.BaseScreenActivity;
+import com.example.calendar4.localsql.KnowbaseSQLManage;
 import com.example.calendar4.localsql.ManageSQLDatabase;
 import com.example.calendar4.records.KnowbaseRecord;
 import com.example.calendar4.R;
@@ -27,6 +32,7 @@ public class EditKnowbaseActivity extends BaseScreenActivity {
     private EditText editTextCategory;
     private EditText editTextContent;
     private EditText editTextComment;
+    private Spinner spinnerCategory;
     private ImageButton btnOK;
     private ImageButton btnCancel;
 
@@ -48,6 +54,7 @@ public class EditKnowbaseActivity extends BaseScreenActivity {
         editTextCategory = findViewById(R.id.editTextCategory);
         editTextContent = findViewById(R.id.editTextContent);
         editTextComment = findViewById(R.id.editTextComment);
+        spinnerCategory = findViewById(R.id.spinnerCategory);
         btnOK = findViewById(R.id.btnOK);
         btnCancel = findViewById(R.id.btnCancel);
         textViewAuthor = findViewById(R.id.textViewKnowbaseAuthor);
@@ -56,6 +63,8 @@ public class EditKnowbaseActivity extends BaseScreenActivity {
         textViewDateModified = findViewById(R.id.textViewKnowbaseDateModified);
 
         owerDb = ManageSQLDatabase.getInstance(this);
+
+        setupCategorySpinner();
 
         knowbaseId = getIntent().getIntExtra("knowbaseId", -1);
         if (knowbaseId != -1) loadKnowbase(knowbaseId);
@@ -73,6 +82,31 @@ public class EditKnowbaseActivity extends BaseScreenActivity {
             public void onClick(View v) {
                 setResult(Activity.RESULT_CANCELED);
                 finish();
+            }
+        });
+    }
+
+    private void setupCategorySpinner() {
+        KnowbaseSQLManage kb = new KnowbaseSQLManage(owerDb.getReadableDatabase());
+        String[] uniqueCats = kb.getUniqueCategories();
+        ArrayList<String> items = new ArrayList<>();
+        for (String c : uniqueCats) {
+            items.add(c);
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, items);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerCategory.setAdapter(adapter);
+
+        spinnerCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selected = parent.getItemAtPosition(position).toString();
+                editTextCategory.setText(selected);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
             }
         });
     }

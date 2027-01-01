@@ -28,7 +28,7 @@ import com.example.calendar4.records.holidayRecord;
  * Экраны продолжают работать через методы этого класса - вызовы не менялись.
  */
 public class ManageSQLDatabase extends SQLiteOpenHelper {
-    private static final int DATABASE_VERSION = 16;
+    private static final int DATABASE_VERSION = 17;
     public static final String DATABASE_NAME = "WGPlanDatabase.db";
 
     public static String AuthorName = null;
@@ -96,6 +96,7 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         upgradeToV14(db, oldVersion);
         upgradeToV15(db, oldVersion);
         upgradeToV16(db, oldVersion);
+        upgradeToV17(db, oldVersion);
         safetyNetColumns(db);
     }
 
@@ -274,6 +275,14 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
     private void upgradeToV16(SQLiteDatabase db, int oldVersion) {
         if (oldVersion < 16) addColumnIfMissing(db, "CALPARAM", "SyncServerCount", "INTEGER");
     }
+
+    // Version 17 (Task 213): CALPARAM — колонки HistoryDays, HealthDays (кол-во дней хранения)
+    private void upgradeToV17(SQLiteDatabase db, int oldVersion) {
+        if (oldVersion < 17) {
+            addColumnIfMissing(db, "CALPARAM", "HistoryDays", "INTEGER");
+            addColumnIfMissing(db, "CALPARAM", "HealthDays", "INTEGER");
+        }
+    }
     // Safety net (Task 34): гарантируем наличие всех колонок, какие нужны приложению
     // (старые сборки могли иметь завышенную версию БД и пропустить классические миграции).
     private void safetyNetColumns(SQLiteDatabase db) {
@@ -320,6 +329,8 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
         addColumnIfMissing(db, "CALPARAM", "DBName", "TEXT");
         addColumnIfMissing(db, "CALPARAM", "SyncTime", "TEXT");
         addColumnIfMissing(db, "CALPARAM", "SyncServerCount", "INTEGER");
+        addColumnIfMissing(db, "CALPARAM", "HistoryDays", "INTEGER");
+        addColumnIfMissing(db, "CALPARAM", "HealthDays", "INTEGER");
         // Task 106: таблица СМС создаётся и наполняется тестовыми записями на всякий случай
         try {
             db.execSQL(ConstantsSQLDb.CREATE_TABLE_SMSCALPLAN);
@@ -617,7 +628,12 @@ public class ManageSQLDatabase extends SQLiteOpenHelper {
 
     /** Записи базы знаний с фильтром (3+ символа). */
     public KnowbaseRecord[] getKnowbases(String filter) {
-        return new KnowbaseSQLManage(getReadableDatabase()).getKnowbases(filter);
+        return getKnowbases(filter, null);
+    }
+
+    /** Записи базы знаний с фильтром по тексту и категории (операция AND). */
+    public KnowbaseRecord[] getKnowbases(String filter, String categoryFilter) {
+        return new KnowbaseSQLManage(getReadableDatabase()).getKnowbases(filter, categoryFilter);
     }
 
     // ===================== Фасад HOLIDAYS (HolidaysSQLManage) =====================

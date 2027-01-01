@@ -207,7 +207,9 @@ public static final String CREATE_TABLE_LIVETYPE = "CREATE TABLE IF NOT EXISTS L
             "AttachFolder TEXT, " +//Label: Папка вложений InfoFieldView (умолчание Attachments)
             "DBName TEXT, " +//Label: Название базы данных
             "SyncTime TEXT, " +//Label: Время синхронизации (Task 143)
-            "SyncServerCount INTEGER" +//Label: Кол-во изменений от сервера (Task 206)
+            "SyncServerCount INTEGER, " +//Label: Кол-во изменений от сервера (Task 206)
+            "HistoryDays INTEGER, " +//Label: История (дней) (Task 213)
+            "HealthDays INTEGER" +//Label: Здоровье (дней) (Task 213)
             ")";
     
     public static final String CREATE_TABLE_HOLIDAYS = "CREATE TABLE IF NOT EXISTS HOLIDAYS (" +
