@@ -80,7 +80,7 @@ public class ParamsActivity extends BaseScreenActivity {
     private static final String[] DB_TABLES = {
             "CALPLAN", "HISTORY", "NOTEPLAN", "HEALTHPLAN",
             "LIVETYPE", "CLASSIFICATOR", "CALPARAM", "HOLIDAYS",
-            "CONTACTS", "SMSCALPLAN", "SYNC_QUEUE"
+            "CONTACTS", "SMSCALPLAN", "KNOWBASE", "SYNC_QUEUE"
     };
 
     // Contacts for the "Ведущий" picker (display text and identifier)
