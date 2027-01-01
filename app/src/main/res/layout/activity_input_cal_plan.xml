@@ -237,7 +237,7 @@
                     android:id="@+id/btnPickRequest"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:src="@drawable/ic_pick_date"
+                    android:src="@drawable/ic_view_tasks"
                     android:background="@android:color/transparent"
                     android:contentDescription="Выбрать проект"
                     android:layout_gravity="center_vertical"
@@ -334,7 +334,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textMultiLine"
-                    android:minLines="2"
                     android:gravity="top" />
             </LinearLayout>
 
@@ -350,7 +349,7 @@
                     android:id="@+id/labelInstallOrder"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Описание порядка установки или настройки:"
+                    android:text="Порядка установки и настройки:"
                     android:textSize="16sp"
                     android:layout_marginBottom="4dp" />
 
@@ -359,7 +358,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textMultiLine"
-                    android:minLines="2"
                     android:gravity="top" />
             </LinearLayout>
 
@@ -368,7 +366,7 @@
                 android:id="@+id/rowKeyWords"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:layout_marginBottom="8dp">
 
                 <TextView

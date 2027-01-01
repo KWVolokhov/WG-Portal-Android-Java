@@ -42,7 +42,6 @@
             android:contentDescription="Назад"
             android:layout_gravity="center_vertical" />
     </LinearLayout>
-
     <!-- Filter field -->
     <EditText
         android:id="@+id/editTextFilter"
@@ -52,6 +51,30 @@
         android:inputType="text"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp" />
+
+    <!-- Категория фильтр1 -->
+    <LinearLayout
+        android:id="@+id/rowCategory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:id="@+id/labelCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Категория:"
+            android:textSize="16sp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginEnd="8dp" />
+
+        <Spinner
+            android:id="@+id/spinnerCategory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical" />
+    </LinearLayout>
 
     <!-- Knowbase list -->
     <ListView
